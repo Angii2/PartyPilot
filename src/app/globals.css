@@ -1,0 +1,22 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-display: "Fraunces", var(--font-sans), serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #fbf8f3;
+  color: #211b2e;
+}
+
+::selection {
+  background-color: #ffe2d8;
+  color: #211b2e;
+}

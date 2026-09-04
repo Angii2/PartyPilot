@@ -1,0 +1,130 @@
+"use client";
+
+import { useTransition } from "react";
+import { Save, Check } from "lucide-react";
+import { useState } from "react";
+import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input, Label } from "@/components/ui/input";
+import type { EventRow, EventSettingsRow } from "@/types/database";
+import { updateEventDetailsAction, updateEventSettingsAction } from "./actions";
+
+export function SettingsView({
+  eventId,
+  event,
+  settings,
+}: {
+  eventId: string;
+  event: EventRow;
+  settings: EventSettingsRow | null;
+}) {
+  const [isPending, startTransition] = useTransition();
+  const [saved, setSaved] = useState<string | null>(null);
+
+  return (
+    <div className="space-y-6">
+      <Card>
+        <CardHeader>
+          <CardTitle>Eventdetails</CardTitle>
+          <CardDescription>Diese Angaben sieht auch dein Gäste-Dashboard.</CardDescription>
+        </CardHeader>
+        <form
+          className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+          action={(formData) =>
+            startTransition(async () => {
+              await updateEventDetailsAction(eventId, formData);
+              setSaved("details");
+              setTimeout(() => setSaved(null), 2000);
+            })
+          }
+        >
+          <div className="sm:col-span-2">
+            <Label htmlFor="title">Titel</Label>
+            <Input id="title" name="title" defaultValue={event.title} required />
+          </div>
+          <div>
+            <Label htmlFor="date">Datum</Label>
+            <Input id="date" name="date" type="date" defaultValue={event.date ?? ""} />
+          </div>
+          <div>
+            <Label htmlFor="start_time">Uhrzeit</Label>
+            <Input id="start_time" name="start_time" type="time" defaultValue={event.start_time ?? ""} />
+          </div>
+          <div>
+            <Label htmlFor="location">Ort</Label>
+            <Input id="location" name="location" defaultValue={event.location ?? ""} />
+          </div>
+          <div>
+            <Label htmlFor="address">Adresse (für Kartenanzeige)</Label>
+            <Input id="address" name="address" defaultValue={event.address ?? ""} />
+          </div>
+          <div>
+            <Label htmlFor="guest_count_estimate">Erwartete Gäste</Label>
+            <Input
+              id="guest_count_estimate"
+              name="guest_count_estimate"
+              type="number"
+              min={0}
+              defaultValue={event.guest_count_estimate ?? ""}
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <Button type="submit" disabled={isPending}>
+              {saved === "details" ? <Check className="h-4 w-4" /> : <Save className="h-4 w-4" />}
+              {saved === "details" ? "Gespeichert" : "Speichern"}
+            </Button>
+          </div>
+        </form>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Gäste-Berechtigungen</CardTitle>
+          <CardDescription>Steuere, was Gäste über ihren persönlichen Link tun können.</CardDescription>
+        </CardHeader>
+        <form
+          className="space-y-3"
+          action={(formData) =>
+            startTransition(async () => {
+              await updateEventSettingsAction(eventId, formData);
+              setSaved("settings");
+              setTimeout(() => setSaved(null), 2000);
+            })
+          }
+        >
+          <label className="flex items-center gap-2 text-sm text-ink/70">
+            <input
+              type="checkbox"
+              name="guest_can_suggest_songs"
+              defaultChecked={settings?.guest_can_suggest_songs ?? true}
+              className="h-4 w-4 rounded border-black/20"
+            />
+            Gäste können Songwünsche hinzufügen
+          </label>
+          <label className="flex items-center gap-2 text-sm text-ink/70">
+            <input
+              type="checkbox"
+              name="guest_can_see_task_list"
+              defaultChecked={settings?.guest_can_see_task_list ?? true}
+              className="h-4 w-4 rounded border-black/20"
+            />
+            Gäste sehen offene Aufgaben und können mithelfen
+          </label>
+          <label className="flex items-center gap-2 text-sm text-ink/70">
+            <input
+              type="checkbox"
+              name="guest_can_upload_photos"
+              defaultChecked={settings?.guest_can_upload_photos ?? true}
+              className="h-4 w-4 rounded border-black/20"
+            />
+            Gäste können Fotos hochladen
+          </label>
+          <Button type="submit" variant="outline" disabled={isPending}>
+            {saved === "settings" ? <Check className="h-4 w-4" /> : <Save className="h-4 w-4" />}
+            {saved === "settings" ? "Gespeichert" : "Speichern"}
+          </Button>
+        </form>
+      </Card>
+    </div>
+  );
+}

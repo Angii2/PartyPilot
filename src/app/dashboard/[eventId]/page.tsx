@@ -1,0 +1,147 @@
+import { Users, ListChecks, Wallet, UtensilsCrossed, Music2, CheckCircle2, Circle } from "lucide-react";
+import { createClient } from "@/lib/supabase/server";
+import { getEventForHost } from "@/lib/data/events";
+import { getDashboardOverview } from "@/lib/data/overview";
+import { EventHeader } from "@/components/dashboard/event-header";
+import { StatCard } from "@/components/dashboard/stat-card";
+import { AiAssistant } from "@/components/dashboard/ai-assistant";
+import { RecommendationsList } from "@/components/dashboard/recommendations-list";
+import { Card, CardHeader, CardTitle } from "@/components/ui/card";
+import { formatCurrency } from "@/lib/utils";
+import Link from "next/link";
+
+export default async function DashboardOverviewPage({
+  params,
+}: {
+  params: Promise<{ eventId: string }>;
+}) {
+  const { eventId } = await params;
+  const event = await getEventForHost(eventId);
+  const overview = await getDashboardOverview(eventId);
+
+  const supabase = await createClient();
+  const [{ data: recommendations }, { data: openTasks }] = await Promise.all([
+    supabase
+      .from("ai_recommendations")
+      .select("*")
+      .eq("event_id", eventId)
+      .order("created_at", { ascending: false })
+      .limit(3),
+    supabase
+      .from("tasks")
+      .select("*")
+      .eq("event_id", eventId)
+      .neq("status", "erledigt")
+      .order("deadline", { ascending: true, nullsFirst: false })
+      .limit(5),
+  ]);
+
+  return (
+    <div>
+      <EventHeader event={event} />
+
+      <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <StatCard
+          title="Gäste"
+          icon={Users}
+          href={`/dashboard/${eventId}/guests`}
+          rows={[
+            { label: "eingeladen", value: overview.guests.eingeladen },
+            { label: "zugesagt", value: overview.guests.zugesagt },
+            { label: "abgesagt", value: overview.guests.abgesagt },
+            { label: "offen", value: overview.guests.offen },
+          ]}
+        />
+        <StatCard
+          title="Aufgaben"
+          icon={ListChecks}
+          href={`/dashboard/${eventId}/tasks`}
+          rows={[
+            { label: "offen", value: overview.tasks.offen },
+            { label: "erledigt", value: overview.tasks.erledigt },
+          ]}
+        />
+        <StatCard
+          title="Budget"
+          icon={Wallet}
+          href={`/dashboard/${eventId}/budget`}
+          rows={[
+            { label: "geplant", value: formatCurrency(overview.budget.planned) },
+            { label: "ausgegeben", value: formatCurrency(overview.budget.actual) },
+            {
+              label: "verfügbar",
+              value: overview.budget.available != null ? formatCurrency(overview.budget.available) : "–",
+            },
+          ]}
+        />
+        <StatCard
+          title="Essen"
+          icon={UtensilsCrossed}
+          href={`/dashboard/${eventId}/food`}
+          rows={[
+            { label: "Gäste", value: overview.food.guestCount },
+            { label: "Ernährungswünsche", value: overview.food.preferenceCount },
+            { label: "Allergien", value: overview.food.allergyCount },
+          ]}
+        />
+        <StatCard
+          title="Musik"
+          icon={Music2}
+          href={`/dashboard/${eventId}/music`}
+          rows={[{ label: "Songwünsche", value: overview.music.total }]}
+        />
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
+        <div className="space-y-6 lg:col-span-3">
+          <Card>
+            <CardHeader>
+              <CardTitle>Noch zu erledigen</CardTitle>
+            </CardHeader>
+            {openTasks && openTasks.length > 0 ? (
+              <ul className="space-y-2">
+                {openTasks.map((task) => (
+                  <li key={task.id} className="flex items-center gap-2.5 text-sm">
+                    {task.status === "in_bearbeitung" ? (
+                      <Circle className="h-4 w-4 shrink-0 text-sunny-500" />
+                    ) : (
+                      <Circle className="h-4 w-4 shrink-0 text-ink/25" />
+                    )}
+                    <span className="text-ink/80">{task.title}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="flex items-center gap-2 text-sm text-ink/50">
+                <CheckCircle2 className="h-4 w-4 text-mint-500" /> Alles erledigt – aktuell keine offenen Aufgaben.
+              </p>
+            )}
+            <Link
+              href={`/dashboard/${eventId}/tasks`}
+              className="mt-4 inline-block text-sm font-medium text-coral-600 hover:underline"
+            >
+              Alle Aufgaben ansehen →
+            </Link>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Unsere Empfehlungen für deine Feier</CardTitle>
+            </CardHeader>
+            <RecommendationsList items={recommendations ?? []} />
+            <Link
+              href={`/dashboard/${eventId}/recommendations`}
+              className="mt-4 inline-block text-sm font-medium text-coral-600 hover:underline"
+            >
+              Alle Empfehlungen ansehen →
+            </Link>
+          </Card>
+        </div>
+
+        <div className="lg:col-span-2">
+          <AiAssistant eventId={eventId} />
+        </div>
+      </div>
+    </div>
+  );
+}

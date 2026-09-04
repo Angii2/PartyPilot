@@ -1,0 +1,144 @@
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { EVENT_TYPES } from "@/lib/events/eventTypes";
+
+const PILLARS = [
+  {
+    emoji: "🤖",
+    title: "Plane mit KI statt mit zehn verschiedenen Listen.",
+    body: "Beantworte ein paar Fragen zu deiner Feier – PartyPilot erstellt daraus einen individuellen Plan mit Empfehlungen, Zeitplan und Einkaufsliste.",
+  },
+  {
+    emoji: "🙋",
+    title: "Deine Gäste können direkt mitmachen.",
+    body: "Jeder Gast bekommt einen persönlichen Link – ganz ohne eigenen Account. RSVP, Essenswünsche und Songwünsche in Sekunden.",
+  },
+  {
+    emoji: "🗂️",
+    title: "Songwünsche, Essen, Aufgaben und Budget – alles an einem Ort.",
+    body: "Kein Hin- und Herspringen zwischen Apps, Notizzetteln und Gruppenchats mehr.",
+  },
+];
+
+const FLOW_STEPS = [
+  "Anlass auswählen",
+  "Kurze Fragen beantworten",
+  "KI erstellt deinen Plan",
+  "Gäste einladen & mitmachen lassen",
+];
+
+export default function LandingPage() {
+  return (
+    <div className="min-h-screen bg-cream">
+      <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
+        <span className="font-display text-xl font-semibold text-ink">🎈 PartyPilot</span>
+        <nav className="flex items-center gap-3">
+          <Link href="/login" className="text-sm font-medium text-ink/70 hover:text-ink">
+            Anmelden
+          </Link>
+          <Link href="/register">
+            <Button size="sm">Feier planen</Button>
+          </Link>
+        </nav>
+      </header>
+
+      <main>
+        <section className="mx-auto flex max-w-4xl flex-col items-center px-6 pb-20 pt-12 text-center">
+          <span className="mb-6 inline-flex items-center gap-2 rounded-full bg-coral-100 px-4 py-1.5 text-sm font-medium text-coral-700">
+            Dein persönlicher KI-Planer für private Feiern
+          </span>
+          <h1 className="font-display text-4xl font-semibold leading-tight text-ink sm:text-5xl">
+            Deine Feier. Dein Plan.
+            <br />
+            Alles an einem Ort.
+          </h1>
+          <p className="mt-6 max-w-2xl text-lg text-ink/70">
+            PartyPilot hilft dir, Geburtstage, Taufen und private Feiern einfach zu planen – mit
+            intelligenter Unterstützung und einem eigenen Bereich für deine Gäste.
+          </p>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <Link href="/register">
+              <Button size="lg">Feier planen</Button>
+            </Link>
+            <Link href="/login">
+              <Button size="lg" variant="outline">
+                Ich habe schon ein Konto
+              </Button>
+            </Link>
+          </div>
+          <p className="mt-4 text-sm text-ink/50">
+            Sag uns, was du feiern möchtest – PartyPilot hilft dir beim Rest.
+          </p>
+        </section>
+
+        <section className="mx-auto max-w-5xl px-6 pb-20">
+          <div className="rounded-3xl bg-white p-8 shadow-card">
+            <h2 className="mb-6 text-center font-display text-lg font-semibold text-ink">
+              So funktioniert&apos;s
+            </h2>
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+              {FLOW_STEPS.map((step, i) => (
+                <div key={step} className="flex flex-col items-center gap-2 text-center">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-plum-100 font-display font-semibold text-plum-700">
+                    {i + 1}
+                  </div>
+                  <p className="text-sm text-ink/70">{step}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-6xl px-6 pb-20">
+          <h2 className="mb-8 text-center font-display text-2xl font-semibold text-ink">
+            Welche Feier möchtest du planen?
+          </h2>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+            {EVENT_TYPES.map((t) => (
+              <div
+                key={t.type}
+                className="flex flex-col items-center gap-2 rounded-3xl bg-white p-6 text-center shadow-soft transition hover:shadow-lift"
+              >
+                <span className="text-3xl">{t.emoji}</span>
+                <span className="font-medium text-ink">{t.label}</span>
+                <span className="text-xs text-ink/50">{t.description}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-5xl px-6 pb-24">
+          <div className="grid gap-6 sm:grid-cols-3">
+            {PILLARS.map((p) => (
+              <div key={p.title} className="rounded-3xl bg-white p-6 shadow-soft">
+                <span className="text-2xl">{p.emoji}</span>
+                <h3 className="mt-3 font-display text-base font-semibold text-ink">{p.title}</h3>
+                <p className="mt-2 text-sm text-ink/60">{p.body}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-4xl px-6 pb-24 text-center">
+          <div className="rounded-3xl bg-plum-500 px-8 py-14 text-white shadow-lift">
+            <h2 className="font-display text-2xl font-semibold sm:text-3xl">
+              Bereit für deine nächste Feier?
+            </h2>
+            <p className="mx-auto mt-3 max-w-xl text-plum-50/90">
+              In wenigen Minuten von der Idee zum fertigen Plan – kostenlos starten.
+            </p>
+            <Link href="/register" className="mt-6 inline-block">
+              <Button size="lg" variant="secondary" className="bg-white text-plum-700 hover:bg-plum-50">
+                Feier planen
+              </Button>
+            </Link>
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-t border-black/5 py-8 text-center text-sm text-ink/40">
+        © {new Date().getFullYear()} PartyPilot – dein KI-Planer für private Feiern.
+      </footer>
+    </div>
+  );
+}

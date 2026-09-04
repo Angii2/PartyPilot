@@ -1,0 +1,95 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { Check, Loader2, X } from "lucide-react";
+import { Card, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input, Label, Textarea } from "@/components/ui/input";
+import type { RsvpResponseRow } from "@/types/database";
+import { submitRsvpAction } from "./actions";
+
+export function RsvpForm({
+  token,
+  plusOneAllowed,
+  existing,
+}: {
+  token: string;
+  plusOneAllowed: boolean;
+  existing: RsvpResponseRow | null;
+}) {
+  const [attending, setAttending] = useState<"yes" | "no" | null>(
+    existing?.attending === true ? "yes" : existing?.attending === false ? "no" : null
+  );
+  const [saved, setSaved] = useState(false);
+  const [isPending, startTransition] = useTransition();
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Deine Rückmeldung</CardTitle>
+      </CardHeader>
+      <form
+        className="space-y-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const formData = new FormData(e.currentTarget);
+          formData.set("attending", attending ?? "");
+          startTransition(async () => {
+            await submitRsvpAction(token, formData);
+            setSaved(true);
+            setTimeout(() => setSaved(false), 2500);
+          });
+        }}
+      >
+        <div>
+          <Label>Bist du dabei?</Label>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => setAttending("yes")}
+              className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl2 border px-4 py-2.5 text-sm font-medium transition ${
+                attending === "yes" ? "border-mint-500 bg-mint-50 text-mint-600" : "border-black/10 text-ink/60"
+              }`}
+            >
+              <Check className="h-4 w-4" /> Ich komme
+            </button>
+            <button
+              type="button"
+              onClick={() => setAttending("no")}
+              className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl2 border px-4 py-2.5 text-sm font-medium transition ${
+                attending === "no" ? "border-red-400 bg-red-50 text-red-600" : "border-black/10 text-ink/60"
+              }`}
+            >
+              <X className="h-4 w-4" /> Ich kann nicht
+            </button>
+          </div>
+        </div>
+
+        {plusOneAllowed && attending === "yes" && (
+          <div>
+            <Label htmlFor="plus_one_name">Begleitperson (optional)</Label>
+            <Input id="plus_one_name" name="plus_one_name" defaultValue={existing?.plus_one_name ?? ""} />
+          </div>
+        )}
+
+        <div>
+          <Label htmlFor="food_preference">Essenswünsche</Label>
+          <Input id="food_preference" name="food_preference" defaultValue={existing?.food_preference ?? ""} placeholder="z. B. vegetarisch" />
+        </div>
+        <div>
+          <Label htmlFor="allergies">Allergien</Label>
+          <Input id="allergies" name="allergies" defaultValue={existing?.allergies ?? ""} placeholder="z. B. Nüsse" />
+        </div>
+        <div>
+          <Label htmlFor="message">Nachricht an den Gastgeber (optional)</Label>
+          <Textarea id="message" name="message" rows={2} defaultValue={existing?.message ?? ""} />
+        </div>
+
+        <Button type="submit" className="w-full" disabled={isPending || attending === null}>
+          {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : saved ? <Check className="h-4 w-4" /> : null}
+          {saved ? "Gespeichert" : "Rückmeldung speichern"}
+        </Button>
+      </form>
+    </Card>
+  );
+}

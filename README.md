@@ -1,0 +1,150 @@
+# PartyPilot
+
+PartyPilot ist ein persönlicher KI-Planer für private Feiern: Kindergeburtstage,
+Erwachsenengeburtstage, Taufen, Partys und sonstige private Anlässe. Der Gastgeber
+beantwortet ein paar Fragen, die KI erstellt daraus einen individuellen Plan
+(Empfehlungen, Aufgaben, Einkaufsliste), und Gäste nehmen über einen persönlichen
+Link teil – ganz ohne eigenen Account.
+
+Hochzeiten sind bewusst nicht Teil des MVP.
+
+## Tech-Stack
+
+- **Next.js 14** (App Router, Server Actions, TypeScript)
+- **Tailwind CSS** für ein eigenständiges, mobile-first Design
+- **Supabase** (Postgres, Auth, Storage) mit konsequentem Row Level Security
+- **Austauschbare KI-Anbindung** über `AiPlannerService` (Mock-Provider ohne
+  Account nötig, echter Provider optional über `AI_PROVIDER=anthropic`)
+- **Austauschbare Google-Maps-Anbindung** über `PlacesService` (Mock ohne
+  Account, echte Places-API optional über `PLACES_PROVIDER=google`)
+- **Vitest** für Unit-Tests
+
+## Architektur-Entscheidungen
+
+- **Guests brauchen keinen Account.** Jeder Gast erhält einen kryptografisch
+  zufälligen Token (`lib/guestToken.ts`); die Datenbank speichert nur dessen
+  SHA-256-Hash (`guest_tokens.token_hash`), nie den Rohwert. Guest-Routen
+  (`/guest/[token]`) validieren den Token serverseitig gegen diesen Hash und
+  nutzen danach den Supabase **Service-Role-Key**, um gezielt nur auf das
+  eigene Event/den eigenen Gast zuzugreifen – RLS gilt dort also nicht direkt,
+  sondern wird durch die serverseitige Validierung ersetzt. Siehe die
+  Kommentare in `supabase/migrations/0002_rls.sql` für die vollständige
+  Begründung.
+- **Hosts** authentifizieren sich über Supabase Auth (E-Mail/Passwort). Alle
+  host-seitigen Queries laufen über den Nutzer-Session-Client und werden durch
+  RLS-Policies auf `owner_id = auth.uid()` beschränkt.
+- **Keine Fake-Integrationen.** Ohne `ANTHROPIC_API_KEY` bzw.
+  `GOOGLE_MAPS_API_KEY` laufen `AiPlannerService` und `PlacesService` gegen
+  klar gekennzeichnete Mock-Provider. Die KI erfindet nie lokale Anbieter,
+  Adressen oder Preise; die lokale Suche zeigt bei fehlendem API-Key
+  ausdrücklich "noch nicht verbunden" statt erfundener Ergebnisse.
+- **`@supabase/supabase-js` ist auf `2.45.4` gepinnt** (nicht `^2.45.4`):
+  neuere 2.x-Versionen ändern die generische Typ-Inferenz von
+  `SupabaseClient` so, dass handgeschriebene `Database`-Typen wie unserer zu
+  `never` kollabieren. Details dazu stehen als Kommentar in
+  `src/types/database.ts`.
+
+## Setup
+
+```bash
+npm install
+cp .env.example .env.local
+```
+
+### 1. Supabase-Projekt
+
+1. Lege ein Projekt unter [supabase.com](https://supabase.com) an.
+2. Trage `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` und
+   `SUPABASE_SERVICE_ROLE_KEY` in `.env.local` ein (Projekteinstellungen → API).
+3. Spiele die Migrationen aus `supabase/migrations/` in der Reihenfolge
+   0001–0004 ein (SQL-Editor im Supabase-Dashboard oder `supabase db push`
+   mit der Supabase CLI).
+
+Ohne konfiguriertes Supabase-Projekt rendert die Landing Page weiterhin (kein
+harter Crash), Host-Dashboard, Wizard-Submit und Guest-Links funktionieren
+aber erst mit echter Datenbank.
+
+### 2. KI-Anbindung (optional)
+
+Standardmäßig läuft `AI_PROVIDER=mock` – deterministische, klar als Vorschlag
+gekennzeichnete Inhalte, kein Account nötig. Für echte KI-Antworten:
+
+```
+AI_PROVIDER=anthropic
+ANTHROPIC_API_KEY=sk-ant-...
+ANTHROPIC_MODEL=claude-sonnet-5
+```
+
+### 3. Google Maps Platform (optional)
+
+Standardmäßig `PLACES_PROVIDER=mock` – die lokale Suche zeigt dann "noch
+nicht verbunden" statt Ergebnissen. Für echte Anbietersuche:
+
+```
+PLACES_PROVIDER=google
+GOOGLE_MAPS_API_KEY=...
+```
+
+Der Key wird ausschließlich serverseitig verwendet (Route Handler/Server
+Actions) und landet nie im Client-Bundle.
+
+### Entwicklung
+
+```bash
+npm run dev        # Dev-Server auf http://localhost:3000
+npm run typecheck   # tsc --noEmit
+npm run lint        # ESLint
+npm test            # Vitest
+npm run build        # Production-Build
+```
+
+### Demo-Daten
+
+```bash
+npm run seed
+```
+
+Legt (idempotent) das Demo-Event **„Lenas 10. Geburtstag“** an (15 Kinder, 8
+Erwachsene, Garten, 300 € Budget, Motto Piraten) inkl. Gästen, RSVPs,
+Aufgaben, Budget, Essen, Einkaufsliste, Songwünschen und live über
+`AiPlannerService` generierten Empfehlungen. Gibt am Ende Host-Login und ein
+paar Beispiel-Gast-Links aus. Benötigt `SUPABASE_SERVICE_ROLE_KEY`.
+
+## Projektstruktur
+
+```
+src/
+  app/
+    (auth)/            Login/Registrierung
+    plan/               Event-Wizard (Anlass wählen → Fragen → KI-Plan)
+    dashboard/[eventId]/ Host-Dashboard (Übersicht, Gäste, Aufgaben, Budget,
+                         Essen, Musik, DJ-Ansicht, lokale Suche, Feed, Fotos,
+                         Empfehlungen, Einstellungen)
+    guest/[token]/       Guest-Dashboard ohne Account
+  components/            UI-Bausteine, Dashboard-/Wizard-/Musik-Komponenten
+  lib/
+    ai/                  AiPlannerService + Mock-/Anthropic-Provider
+    maps/                PlacesService + Mock-/Google-Provider
+    events/               Eventtyp- und Fragebogen-Definitionen
+    supabase/             Browser-/Server-/Service-Role-Clients
+    guestToken.ts          Sichere Token-Erzeugung/-Hashing
+    guest/                 Guest-Token → Guest/Event Auflösung
+supabase/migrations/       SQL-Schema, RLS, Storage-Policies, Auth-Trigger
+scripts/seed-demo.ts       Demo-Datensatz
+tests/                     Vitest-Unit-Tests
+```
+
+## Was fehlt bzw. bewusst nicht im MVP ist
+
+Gemäß Spezifikation nicht implementiert: Hochzeiten, Social-Network-Features,
+öffentliche Profile, komplexes Chat-System, Song-Ranking/-Voting,
+Marketplace, eigenes Bezahlsystem, vollständige Spotify-/Apple-Music-
+Integration. Die DJ-Ansicht ist aktuell Teil des (authentifizierten)
+Host-Dashboards statt eines eigenen Gäste-ähnlichen Links – das lässt sich
+bei Bedarf leicht analog zu den Guest-Tokens ergänzen.
+
+Bekannte Punkte für produktiven Einsatz: `next@14.2.x` hat laut `npm audit`
+noch offene Advisories, die erst mit einem Next-15-Upgrade vollständig
+behoben sind (außerhalb des Scopes dieses MVP); das Adress-Geocoding
+(Lat/Lng) für Events ist als Datenbankfeld vorbereitet, aber noch nicht an
+ein Geocoding aus dem Adressfeld angebunden.
