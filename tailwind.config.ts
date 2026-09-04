@@ -35,6 +35,17 @@ const config: Config = {
           500: "#3BC186",
           600: "#2AA06E",
         },
+        // Octivo brand teal - the octopus mark, mascot chip and brand
+        // accents live in this color; product actions keep using coral so
+        // the rebrand doesn't require re-tuning every button in the app.
+        octivo: {
+          50: "#EAF6F4",
+          100: "#CDEAE6",
+          300: "#7FC4BA",
+          500: "#1F7A6C",
+          600: "#166357",
+          700: "#0F4A41",
+        },
       },
       fontFamily: {
         display: ["var(--font-display)", "system-ui", "sans-serif"],
@@ -48,6 +59,20 @@ const config: Config = {
         soft: "0 2px 8px rgba(33, 27, 46, 0.06)",
         card: "0 4px 20px rgba(33, 27, 46, 0.08)",
         lift: "0 12px 32px rgba(33, 27, 46, 0.14)",
+      },
+      keyframes: {
+        "octivo-float": {
+          "0%, 100%": { transform: "translateY(0)" },
+          "50%": { transform: "translateY(-3px)" },
+        },
+        "octivo-pulse": {
+          "0%, 100%": { opacity: "1", transform: "scale(1)" },
+          "50%": { opacity: "0.55", transform: "scale(0.92)" },
+        },
+      },
+      animation: {
+        "octivo-float": "octivo-float 3.2s ease-in-out infinite",
+        "octivo-pulse": "octivo-pulse 1s ease-in-out infinite",
       },
     },
   },

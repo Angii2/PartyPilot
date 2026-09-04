@@ -7,6 +7,7 @@ import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/ca
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { StatusSelect } from "@/components/music/status-select";
+import { EmptyState } from "@/components/ui/empty-state";
 import type { MusicStatus, MusicSuggestionRow } from "@/types/database";
 import { addSongAsHostAction, deleteSongAction, updateSongStatusAction } from "./actions";
 
@@ -29,6 +30,12 @@ export function MusicView({ eventId, songs }: { eventId: string; songs: MusicSug
           <CardDescription>Eine einfache Liste – kein Ranking, kein Voting.</CardDescription>
         </CardHeader>
 
+        {songs.length === 0 ? (
+          <EmptyState
+            title="Noch keine Songwünsche"
+            description="Gäste können sie über ihren persönlichen Link hinzufügen, oder trag selbst schon mal einen ein."
+          />
+        ) : (
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
@@ -69,12 +76,8 @@ export function MusicView({ eventId, songs }: { eventId: string; songs: MusicSug
               ))}
             </tbody>
           </table>
-          {songs.length === 0 && (
-            <p className="py-6 text-center text-sm text-ink/50">
-              Noch keine Songwünsche. Gäste können sie über ihren persönlichen Link hinzufügen.
-            </p>
-          )}
         </div>
+        )}
 
         <form
           className="mt-4 grid grid-cols-2 gap-2 border-t border-black/5 pt-4 sm:grid-cols-4"

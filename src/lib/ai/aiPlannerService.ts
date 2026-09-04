@@ -5,7 +5,7 @@ import { AnthropicAiProvider } from "./providers/anthropicProvider";
 import type { EventRow } from "@/types/database";
 
 /**
- * Single entry point for every AI capability in PartyPilot (spec §25).
+ * Single entry point for every AI capability in Octivo (spec §25).
  * The rest of the app calls these functions and never talks to a provider
  * directly, so swapping AI_PROVIDER (mock -> anthropic -> anything else)
  * never touches calling code.

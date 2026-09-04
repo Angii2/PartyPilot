@@ -3,6 +3,7 @@
 import { useTransition } from "react";
 import Image from "next/image";
 import { Trash2 } from "lucide-react";
+import { EmptyState } from "@/components/ui/empty-state";
 import { deletePhotoAction } from "./actions";
 
 export function PhotoGrid({
@@ -15,7 +16,12 @@ export function PhotoGrid({
   const [isPending, startTransition] = useTransition();
 
   if (photos.length === 0) {
-    return <p className="text-sm text-ink/50">Noch keine Fotos hochgeladen.</p>;
+    return (
+      <EmptyState
+        title="Noch keine Fotos hochgeladen"
+        description="Nach der Feier könnt ihr hier gemeinsam eure schönsten Momente sammeln."
+      />
+    );
   }
 
   return (

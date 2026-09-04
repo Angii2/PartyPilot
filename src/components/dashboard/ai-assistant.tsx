@@ -1,9 +1,10 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { Bot, Loader2, Send, Sparkles } from "lucide-react";
-import { Card, CardHeader, CardTitle } from "@/components/ui/card";
+import { Loader2, Send, Sparkles } from "lucide-react";
+import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { OctivoAssistantAvatar } from "@/components/brand/octivo-assistant-avatar";
 import type { ChatMessage } from "@/lib/ai/types";
 import { askAssistantAction } from "@/app/dashboard/[eventId]/chat-actions";
 
@@ -17,7 +18,7 @@ const QUICK_ACTIONS = [
 
 export function AiAssistant({ eventId }: { eventId: string }) {
   const [messages, setMessages] = useState<ChatMessage[]>([
-    { role: "assistant", content: "Wie kann ich dir bei deiner Feier helfen?" },
+    { role: "assistant", content: "Hallo, ich bin Octivo! Wie kann ich dir bei deiner Feier helfen?" },
   ]);
   const [input, setInput] = useState("");
   const [isPending, startTransition] = useTransition();
@@ -39,10 +40,12 @@ export function AiAssistant({ eventId }: { eventId: string }) {
 
   return (
     <Card className="flex h-full flex-col">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Bot className="h-5 w-5 text-plum-600" /> Party-Assistent
-        </CardTitle>
+      <CardHeader className="items-center">
+        <OctivoAssistantAvatar size="sm" mood={isPending ? "thinking" : "idle"} />
+        <div>
+          <CardTitle>Octivo</CardTitle>
+          <CardDescription>Dein KI-Planungsassistent</CardDescription>
+        </div>
       </CardHeader>
 
       <div ref={scrollRef} className="mb-3 flex max-h-72 flex-1 flex-col gap-2 overflow-y-auto pr-1">
@@ -52,14 +55,14 @@ export function AiAssistant({ eventId }: { eventId: string }) {
             className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-sm ${
               m.role === "user"
                 ? "self-end bg-coral-500 text-white"
-                : "self-start bg-plum-50 text-ink/80"
+                : "self-start bg-octivo-50 text-ink/80"
             }`}
           >
             {m.content}
           </div>
         ))}
         {isPending && (
-          <div className="flex items-center gap-1.5 self-start rounded-2xl bg-plum-50 px-3.5 py-2 text-sm text-ink/50">
+          <div className="flex items-center gap-1.5 self-start rounded-2xl bg-octivo-50 px-3.5 py-2 text-sm text-ink/50">
             <Loader2 className="h-3.5 w-3.5 animate-spin" /> denkt nach …
           </div>
         )}

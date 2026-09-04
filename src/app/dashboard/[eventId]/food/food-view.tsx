@@ -6,6 +6,7 @@ import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/ca
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/ui/empty-state";
 import type { FoodCategory, FoodItemRow, ShoppingItemRow } from "@/types/database";
 import { cn } from "@/lib/utils";
 import {
@@ -154,7 +155,10 @@ export function FoodView({
             </div>
           ))}
           {shoppingItems.length === 0 && (
-            <p className="text-sm text-ink/50">Noch keine Einkaufsliste – klicke oben auf „Vorschläge aktualisieren“.</p>
+            <EmptyState
+              title="Noch keine Einkaufsliste"
+              description='Klicke oben auf „Vorschläge aktualisieren“ – Octivo erstellt dir eine erste Liste.'
+            />
           )}
         </div>
 

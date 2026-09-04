@@ -31,7 +31,7 @@ const supabase = createClient<Database>(SUPABASE_URL, SERVICE_ROLE_KEY, {
 });
 
 const DEMO_EMAIL = "demo@partypilot.app";
-const DEMO_PASSWORD = "PartyPilot123!";
+const DEMO_PASSWORD = "Octivo123!";
 const DEMO_SLUG = "lenas-10-geburtstag-demo";
 
 function daysFromNow(days: number): string {

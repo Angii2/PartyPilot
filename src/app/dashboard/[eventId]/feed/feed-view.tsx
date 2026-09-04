@@ -5,6 +5,7 @@ import { Trash2, Send } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import type { EventPostRow } from "@/types/database";
 import { createPostAction, deletePostAction } from "./actions";
 
@@ -42,6 +43,12 @@ export function FeedView({ eventId, posts }: { eventId: string; posts: EventPost
         </form>
       </Card>
 
+      {posts.length === 0 && (
+        <EmptyState
+          title="Noch keine Updates gepostet"
+          description="Halte deine Gäste mit einer kurzen Nachricht auf dem Laufenden."
+        />
+      )}
       <div className="space-y-3">
         {posts.map((post) => (
           <Card key={post.id} className="flex items-start justify-between gap-3">
@@ -63,7 +70,6 @@ export function FeedView({ eventId, posts }: { eventId: string; posts: EventPost
             </button>
           </Card>
         ))}
-        {posts.length === 0 && <p className="text-sm text-ink/50">Noch keine Updates gepostet.</p>}
       </div>
     </div>
   );

@@ -1,4 +1,4 @@
--- PartyPilot - Storage bucket for event photos
+-- Octivo - Storage bucket for event photos
 --
 -- Photos are stored under `event-photos/<event_id>/<filename>`. Uploads and
 -- reads always go through server code (host session or validated guest

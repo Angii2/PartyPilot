@@ -6,7 +6,7 @@ export default async function LocalSearchPage({ params }: { params: Promise<{ ev
     <div>
       <h1 className="mb-1 font-display text-2xl font-semibold text-ink">🍽️ Essen & Catering – lokale Suche</h1>
       <p className="mb-6 text-sm text-ink/60">
-        Finde passende Anbieter in deiner Nähe. Ergebnisse stammen direkt aus der Google-Maps-Suche – PartyPilot
+        Finde passende Anbieter in deiner Nähe. Ergebnisse stammen direkt aus der Google-Maps-Suche – Octivo
         erfindet keine Anbieter.
       </p>
       <LocalSearch eventId={eventId} />

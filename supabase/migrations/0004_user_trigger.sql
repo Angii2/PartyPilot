@@ -1,4 +1,4 @@
--- PartyPilot - keep public.users in sync with auth.users on signup
+-- Octivo - keep public.users in sync with auth.users on signup
 
 create or replace function public.handle_new_auth_user()
 returns trigger

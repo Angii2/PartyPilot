@@ -6,15 +6,14 @@ import { LogOut } from "lucide-react";
 import { SIDEBAR_ITEMS } from "./nav-items";
 import { logoutAction } from "@/app/(auth)/actions";
 import { cn } from "@/lib/utils";
+import { OctivoLogo } from "@/components/brand/octivo-logo";
 
 export function Sidebar({ eventId }: { eventId: string }) {
   const pathname = usePathname();
 
   return (
     <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-black/5 bg-white px-4 py-6 lg:flex">
-      <Link href="/plan" className="mb-8 px-2 font-display text-lg font-semibold text-ink">
-        🎈 PartyPilot
-      </Link>
+      <OctivoLogo href="/plan" size="md" className="mb-8 px-2" />
       <nav className="flex-1 space-y-1">
         {SIDEBAR_ITEMS.map((item) => {
           const href = item.href(eventId);

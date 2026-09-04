@@ -14,9 +14,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "PartyPilot – Deine Feier. Dein Plan.",
+  title: "Octivo – Plan smart with Octivo.",
   description:
-    "PartyPilot ist dein persönlicher KI-Planer für private Feiern: Kindergeburtstage, Erwachsenengeburtstage, Taufen und Partys – mit intelligenter Unterstützung und einem eigenen Bereich für deine Gäste.",
+    "Octivo ist dein persönlicher KI-Planer für private Feiern: Kindergeburtstage, Erwachsenengeburtstage, Taufen und Partys – mit intelligenter Unterstützung und einem eigenen Bereich für deine Gäste.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -6,6 +6,7 @@ import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/ui/empty-state";
 import type { GuestRow, RsvpStatus } from "@/types/database";
 import {
   createGuestAction,
@@ -113,6 +114,12 @@ export function GuestsView({ eventId, guests }: { eventId: string; guests: Guest
         <CardHeader>
           <CardTitle>Gästeliste ({guests.length})</CardTitle>
         </CardHeader>
+        {guests.length === 0 ? (
+          <EmptyState
+            title="Noch keine Gäste hinzugefügt"
+            description="Füge oben deinen ersten Gast hinzu – Octivo erzeugt dafür direkt einen persönlichen Link."
+          />
+        ) : (
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
@@ -195,8 +202,8 @@ export function GuestsView({ eventId, guests }: { eventId: string; guests: Guest
               ))}
             </tbody>
           </table>
-          {guests.length === 0 && <p className="py-6 text-center text-sm text-ink/50">Noch keine Gäste hinzugefügt.</p>}
         </div>
+        )}
       </Card>
     </div>
   );

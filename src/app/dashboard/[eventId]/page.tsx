@@ -6,8 +6,10 @@ import { EventHeader } from "@/components/dashboard/event-header";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { AiAssistant } from "@/components/dashboard/ai-assistant";
 import { RecommendationsList } from "@/components/dashboard/recommendations-list";
+import { OctivoTip } from "@/components/dashboard/octivo-tip";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatCurrency } from "@/lib/utils";
+import { computeOctivoTip, octivoTipLink } from "@/lib/octivoTip";
 import Link from "next/link";
 
 export default async function DashboardOverviewPage({
@@ -20,13 +22,17 @@ export default async function DashboardOverviewPage({
   const overview = await getDashboardOverview(eventId);
 
   const supabase = await createClient();
-  const [{ data: recommendations }, { data: openTasks }] = await Promise.all([
+  const [{ data: recommendations }, { count: recommendationCount }, { data: openTasks }] = await Promise.all([
     supabase
       .from("ai_recommendations")
       .select("*")
       .eq("event_id", eventId)
       .order("created_at", { ascending: false })
       .limit(3),
+    supabase
+      .from("ai_recommendations")
+      .select("id", { count: "exact", head: true })
+      .eq("event_id", eventId),
     supabase
       .from("tasks")
       .select("*")
@@ -36,9 +42,13 @@ export default async function DashboardOverviewPage({
       .limit(5),
   ]);
 
+  const tip = computeOctivoTip(overview, recommendationCount ?? 0);
+  const tipLink = octivoTipLink(eventId, tip.action);
+
   return (
     <div>
       <EventHeader event={event} />
+      <OctivoTip message={tip.message} href={tipLink.href} linkLabel={tipLink.label} />
 
       <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <StatCard

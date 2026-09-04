@@ -1,4 +1,4 @@
--- PartyPilot - initial schema
+-- Octivo - initial schema
 -- Core domain tables for events, questionnaires, guests, RSVPs, tasks,
 -- budget, food, shopping list, music, feed, photos and AI recommendations.
 

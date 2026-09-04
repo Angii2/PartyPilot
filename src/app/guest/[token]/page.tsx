@@ -9,6 +9,7 @@ import { RsvpForm } from "./rsvp-form";
 import { SongForm } from "./song-form";
 import { GuestTaskList } from "./task-list";
 import { GuestPhotoUpload } from "./photo-upload";
+import { OctivoLogo } from "@/components/brand/octivo-logo";
 
 export default async function GuestPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
@@ -33,7 +34,8 @@ export default async function GuestPage({ params }: { params: Promise<{ token: s
   return (
     <div className="min-h-screen bg-cream px-4 py-10 sm:px-6">
       <div className="mx-auto max-w-2xl">
-        <div className="mb-8 text-center">
+        <div className="mb-8 flex flex-col items-center text-center">
+          <OctivoLogo size="sm" className="mb-4" />
           <span className="text-sm font-medium text-coral-600">
             {typeDef.emoji} {event.custom_type_label ?? typeDef.label}
           </span>
@@ -79,7 +81,7 @@ export default async function GuestPage({ params }: { params: Promise<{ token: s
           )}
         </div>
 
-        <p className="mt-10 text-center text-xs text-ink/30">Geplant mit 🎈 PartyPilot</p>
+        <p className="mt-10 text-center text-xs text-ink/30">Geplant mit 🐙 Octivo</p>
       </div>
     </div>
   );

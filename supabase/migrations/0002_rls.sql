@@ -1,4 +1,4 @@
--- PartyPilot - Row Level Security
+-- Octivo - Row Level Security
 --
 -- Design:
 -- * Hosts authenticate via Supabase Auth. All host-facing reads/writes go

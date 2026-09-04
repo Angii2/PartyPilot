@@ -1,5 +1,6 @@
 import { Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/ui/empty-state";
 import type { AiRecommendationRow } from "@/types/database";
 
 const CATEGORY_LABELS: Record<string, string> = {
@@ -15,9 +16,10 @@ const CATEGORY_LABELS: Record<string, string> = {
 export function RecommendationsList({ items }: { items: AiRecommendationRow[] }) {
   if (items.length === 0) {
     return (
-      <p className="text-sm text-ink/50">
-        Noch keine Empfehlungen vorhanden. Sie erscheinen automatisch, sobald der KI-Plan erstellt wurde.
-      </p>
+      <EmptyState
+        title="Noch keine Empfehlungen vorhanden"
+        description="Sie erscheinen automatisch, sobald Octivo deinen Plan erstellt hat."
+      />
     );
   }
 

@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { Loader2, MapPin, Star, ExternalLink, Info } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
 import { cn } from "@/lib/utils";
 import { PLACE_CATEGORY_LABELS, type PlaceCategory, type PlacesSearchResult } from "@/lib/maps/types";
 import { searchPlacesAction } from "./actions";
@@ -97,7 +98,10 @@ export function LocalSearch({ eventId }: { eventId: string }) {
       )}
 
       {!active && (
-        <p className="text-sm text-ink/50">Wähle eine Kategorie, um passende Anbieter in deiner Nähe zu finden.</p>
+        <EmptyState
+          title="Soll ich dir passende Anbieter in deiner Nähe suchen?"
+          description="Wähle oben eine Kategorie – ich zeige dir dann echte Ergebnisse aus Google Maps."
+        />
       )}
     </div>
   );
