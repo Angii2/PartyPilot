@@ -88,6 +88,10 @@ const config: Config = {
           "25%": { transform: "rotate(-4deg) scaleY(0.96)" },
           "75%": { transform: "rotate(4deg) scaleY(1.04)" },
         },
+        storybar: {
+          "0%": { width: "0%" },
+          "100%": { width: "100%" },
+        },
         confetti: {
           "0%": { transform: "translateY(-20px) rotate(0deg)", opacity: "1" },
           "100%": { transform: "translateY(420px) rotate(540deg)", opacity: "0" },
@@ -108,6 +112,7 @@ const config: Config = {
         "okti-wiggle": "okti-wiggle 0.7s ease-in-out infinite",
         "okti-pop": "okti-pop 0.25s ease-out both",
         confetti: "confetti 1.6s ease-in forwards",
+        storybar: "storybar 3.2s linear forwards",
       },
     },
   },
