@@ -21,6 +21,8 @@ const nunito = Nunito({
 });
 
 export const metadata: Metadata = {
+  applicationName: "Party Pilot",
+  appleWebApp: { capable: true, title: "Party Pilot", statusBarStyle: "default" },
   title: "Party Pilot – Plan smart with Party Pilot.",
   description:
     "Party Pilot ist dein persönlicher KI-Planer für private Feiern: Kindergeburtstage, Geburtstage, Hochzeiten, Taufen und Partys – mit intelligenter Unterstützung und einem eigenen Bereich für deine Gäste.",
