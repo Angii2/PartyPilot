@@ -1,25 +1,29 @@
 "use client";
 
 import { useTransition } from "react";
-import { Save, Check } from "lucide-react";
+import { Save, Check, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import type { EventRow, EventSettingsRow } from "@/types/database";
-import { updateEventDetailsAction, updateEventSettingsAction } from "./actions";
+import { deleteEventAction, updateEventDetailsAction, updateEventSettingsAction } from "./actions";
 
 export function SettingsView({
   eventId,
   event,
   settings,
+  retention,
 }: {
   eventId: string;
   event: EventRow;
   settings: EventSettingsRow | null;
+  retention: { sensitiveDays: number; eventDays: number };
 }) {
   const [isPending, startTransition] = useTransition();
   const [saved, setSaved] = useState<string | null>(null);
+  const [confirmTitle, setConfirmTitle] = useState("");
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   return (
     <div className="space-y-6">
@@ -133,6 +137,39 @@ export function SettingsView({
             {saved === "settings" ? "Gespeichert" : "Speichern"}
           </Button>
         </form>
+      </Card>
+      <Card className="border-red-100">
+        <CardHeader className="flex-col items-start">
+          <CardTitle>Feier löschen</CardTitle>
+          <CardDescription>
+            Löscht die Feier endgültig – mit allen Gästen, Zusagen, Fotos, Wünschen und Aufgaben. Ohne Löschung entfernt Party Pilot Allergien, Kontaktdaten und Gäste-Links automatisch {retention.sensitiveDays} Tage
+            nach der Feier und die ganze Feier nach {retention.eventDays} Tagen.
+          </CardDescription>
+        </CardHeader>
+        <form
+          className="flex flex-col gap-3 sm:flex-row sm:items-end"
+          onSubmit={(e) => {
+            e.preventDefault();
+            setDeleteError(null);
+            startTransition(async () => {
+              try {
+                await deleteEventAction(eventId, confirmTitle);
+              } catch (err) {
+                if (err instanceof Error && !err.message.includes("NEXT_REDIRECT")) setDeleteError(err.message);
+                else throw err;
+              }
+            });
+          }}
+        >
+          <div className="min-w-0 flex-1">
+            <Label htmlFor="confirm-title">Zum Bestätigen den Titel eingeben: „{event.title}“</Label>
+            <Input id="confirm-title" value={confirmTitle} onChange={(e) => setConfirmTitle(e.target.value)} autoComplete="off" />
+          </div>
+          <Button type="submit" variant="danger" disabled={isPending || confirmTitle.trim() !== event.title.trim()}>
+            <Trash2 className="h-4 w-4" /> Endgültig löschen
+          </Button>
+        </form>
+        {deleteError && <p className="mt-2 text-sm text-red-600" role="alert">{deleteError}</p>}
       </Card>
     </div>
   );

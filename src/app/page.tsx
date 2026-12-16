@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { EVENT_TYPES } from "@/lib/events/eventTypes";
 import { OctivoLogo } from "@/components/brand/octivo-logo";
 import { OctivoMark } from "@/components/brand/octivo-mark";
+import { LegalLinks } from "@/components/legal/legal-links";
 
 const PILLARS = [
   {
@@ -141,6 +142,7 @@ export default function LandingPage() {
 
       <footer className="border-t border-black/5 py-8 text-center text-sm text-ink/40">
         © {new Date().getFullYear()} Party Pilot – dein KI-Planer für private Feiern.
+        <LegalLinks className="mt-2" />
       </footer>
     </div>
   );

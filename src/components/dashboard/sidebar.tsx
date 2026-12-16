@@ -7,6 +7,7 @@ import { SIDEBAR_ITEMS } from "./nav-items";
 import { logoutAction } from "@/app/(auth)/actions";
 import { cn } from "@/lib/utils";
 import { OctivoLogo } from "@/components/brand/octivo-logo";
+import { LegalLinks } from "@/components/legal/legal-links";
 
 export function Sidebar({ eventId }: { eventId: string }) {
   const pathname = usePathname();
@@ -42,6 +43,7 @@ export function Sidebar({ eventId }: { eventId: string }) {
           <LogOut className="h-4.5 w-4.5" /> Abmelden
         </button>
       </form>
+      <LegalLinks className="mt-3 justify-start px-3 text-ink/40" />
     </aside>
   );
 }

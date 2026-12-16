@@ -51,6 +51,23 @@ schwebender Button „Frag Okti“ auf allen anderen Dashboard-Seiten (am Handy
 - Die Regeln dafür liegen als reine Funktionen in `src/lib/ai/pilot.ts` und
   sind in `tests/pilot.test.ts` getestet.
 
+## Datenschutz (DSGVO)
+
+- **Impressum** (`/impressum`) und **Datenschutzerklärung** (`/datenschutz`)
+  lesen Name, Anschrift, E-Mail usw. aus `NEXT_PUBLIC_LEGAL_*`. Solange diese
+  fehlen, stehen dort klar markierte Platzhalter. Die Texte sind eine
+  Vorlage – vor dem Start bitte rechtlich prüfen lassen.
+- **Allergien** sind Gesundheitsdaten und werden nur mit ausdrücklicher
+  Einwilligung des Gastes gespeichert (Checkbox im Zusage-Formular).
+- **Automatische Löschung:** `/api/cron/retention` läuft täglich (Vercel
+  Cron, `vercel.json`). Nach `RETENTION_SENSITIVE_DAYS` (30) Tagen werden
+  Allergien, Essenswünsche, Nachrichten, Gäste-Kontaktdaten und Gäste-Links
+  gelöscht, nach `RETENTION_EVENT_DAYS` (365) Tagen die ganze Feier inkl.
+  Fotos. Dafür muss `CRON_SECRET` gesetzt sein.
+- **Feier löschen:** Gastgeber können eine Feier in den Einstellungen sofort
+  und endgültig löschen.
+- Nur technisch notwendige Cookies (Anmeldung), kein Tracking.
+
 ## Tech-Stack
 
 - **Next.js 15** mit React 19 (App Router, Server Actions, TypeScript); `npm audit --omit=dev` ohne Befunde

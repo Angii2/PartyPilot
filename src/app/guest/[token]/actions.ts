@@ -19,7 +19,8 @@ export async function submitRsvpAction(rawToken: string, formData: FormData) {
       attending,
       plus_one_name: String(formData.get("plus_one_name") ?? "") || null,
       food_preference: String(formData.get("food_preference") ?? "") || null,
-      allergies: String(formData.get("allergies") ?? "") || null,
+      // Allergies are health data (Art. 9 DSGVO): only stored with explicit consent.
+      allergies: formData.get("health_consent") === "on" ? String(formData.get("allergies") ?? "").trim() || null : null,
       message: String(formData.get("message") ?? "") || null,
     },
     { onConflict: "guest_id" }

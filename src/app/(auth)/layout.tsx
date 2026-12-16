@@ -1,6 +1,7 @@
 import { Check } from "lucide-react";
 import { OctivoLogo } from "@/components/brand/octivo-logo";
 import { OctivoAssistantAvatar } from "@/components/brand/octivo-assistant-avatar";
+import { LegalLinks } from "@/components/legal/legal-links";
 
 const HIGHLIGHTS = [
   "Ein paar Fragen beantworten – die KI erstellt deinen Plan",
@@ -37,6 +38,14 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <div className="flex min-h-screen flex-col items-center justify-center px-4 py-12">
         <OctivoLogo href="/" size="lg" className="mb-8 lg:hidden" />
         <div className="w-full max-w-sm rounded-3xl bg-white p-8 shadow-card lg:max-w-md lg:p-10">{children}</div>
+        <p className="mt-4 max-w-sm text-center text-xs text-ink/50">
+          Mit der Registrierung gelten unsere Hinweise zum{" "}
+          <a href="/datenschutz" className="underline">
+            Datenschutz
+          </a>
+          .
+        </p>
+        <LegalLinks className="mt-3 text-ink/40" />
       </div>
     </div>
   );

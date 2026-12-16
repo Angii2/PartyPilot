@@ -17,6 +17,7 @@ import { OccasionArt } from "@/components/guest/occasion-art";
 import { Countdown } from "@/components/guest/countdown";
 import { StoryIntro, type StorySlide } from "@/components/guest/story-intro";
 import { cn } from "@/lib/utils";
+import { LegalLinks } from "@/components/legal/legal-links";
 
 export default async function GuestPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
@@ -136,7 +137,8 @@ export default async function GuestPage({ params }: { params: Promise<{ token: s
         </div>
       </div>
 
-      <p className="mt-10 text-center text-xs text-ink/30">Geplant mit Party Pilot</p>
+      <p className="mt-10 text-center text-xs text-ink/40">Geplant mit Party Pilot</p>
+      <LegalLinks className="mt-2 text-ink/40" />
     </div>
   );
 }
