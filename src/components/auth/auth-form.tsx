@@ -24,6 +24,7 @@ export function AuthForm({
   hidden?: Record<string, string>;
 }) {
   const [error, setError] = useState<string | undefined>();
+  const [info, setInfo] = useState<string | undefined>();
   const [isPending, startTransition] = useTransition();
 
   return (
@@ -33,9 +34,19 @@ export function AuthForm({
         e.preventDefault();
         const formData = new FormData(e.currentTarget);
         setError(undefined);
+        setInfo(undefined);
         startTransition(async () => {
-          const result = await action({}, formData);
-          if (result?.error) setError(result.error);
+          try {
+            const result = await action({}, formData);
+            if (result?.error) setError(result.error);
+            if (result?.info) setInfo(result.info);
+          } catch (err) {
+            // A successful login ends in a redirect, which must pass through.
+            if (err && typeof err === "object" && "digest" in err && String((err as { digest?: string }).digest).startsWith("NEXT_REDIRECT")) {
+              throw err;
+            }
+            setError("Der Server hat nicht geantwortet. Bitte versuche es gleich noch einmal.");
+          }
         });
       }}
     >
@@ -56,7 +67,10 @@ export function AuthForm({
         </div>
       ))}
       {error && (
-        <p className="rounded-xl2 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>
+        <p role="alert" className="rounded-xl2 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>
+      )}
+      {info && (
+        <p role="status" className="rounded-xl2 bg-mint-50 px-3 py-2 text-sm text-mint-600">{info}</p>
       )}
       <Button type="submit" className="w-full" disabled={isPending}>
         {isPending ? "Einen Moment …" : submitLabel}
