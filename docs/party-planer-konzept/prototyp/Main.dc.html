@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Feierwerk – Gastgeber-App</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFF4E6}
+a{color:inherit;text-decoration:none} button{font-family:inherit;color:inherit}
+.app{container-type:inline-size}
+.shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+.bnav{display:none}
+.card{background:#FFFFFF;border:2px solid #1A1423;border-radius:22px;box-shadow:4px 4px 0 #1A1423}
+.lift{transition:transform .18s ease,box-shadow .18s ease;cursor:pointer}.lift:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 #1A1423}.lift:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #1A1423}
+.view{animation:slideIn .5s cubic-bezier(.2,.9,.25,1.15) both}
+.stagger>*{animation:rise .5s cubic-bezier(.2,.9,.25,1.1) both}.stagger>*:nth-child(2){animation-delay:.06s}.stagger>*:nth-child(3){animation-delay:.12s}.stagger>*:nth-child(4){animation-delay:.18s}.stagger>*:nth-child(5){animation-delay:.24s}.stagger>*:nth-child(6){animation-delay:.3s}.stagger>*:nth-child(7){animation-delay:.36s}
+.floaty{animation:floaty 5s ease-in-out infinite}
+.pop{animation:pop .4s cubic-bezier(.2,.9,.25,1.4) both}
+.pulse{animation:pulse 1.6s ease-in-out infinite}
+.marq{display:flex;width:max-content;animation:marquee 26s linear infinite}
+.track{display:flex;transition:transform .55s cubic-bezier(.2,.9,.25,1.1)}
+@keyframes slideIn{from{opacity:0;transform:translateX(48px)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes floaty{0%,100%{transform:rotate(-2deg) translateY(0)}50%{transform:rotate(-1deg) translateY(-8px)}}
+@keyframes pop{0%{transform:scale(.5)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(61,220,151,.7)}50%{box-shadow:0 0 0 7px rgba(61,220,151,0)}}
+@keyframes marquee{to{transform:translateX(-50%)}}
+@container (max-width: 820px){.shell{grid-template-columns:minmax(0,1fr)}.side{display:none!important}.bnav{display:grid}.cols{grid-template-columns:minmax(0,1fr)!important}.bento{grid-template-columns:repeat(2,minmax(0,1fr))!important}.span2{grid-column:span 2!important}.hero-t{font-size:40px!important}.pad{padding:20px 16px 24px!important}.bleed{margin-left:-16px!important;margin-right:-16px!important}}
+</style>
+</helmet>
+<div class="app" style="font-family: 'DM Sans', system-ui, sans-serif; color: #1A1423; background: #FFF4E6; min-height: 100vh; overflow-x: clip">
+<div class="shell">
+  <aside class="side" style="border-right: 2px solid #1A1423; background: #FFFFFF; padding: 28px 18px; display: flex; flex-direction: column; gap: 6px; position: sticky; top: 0; height: 100vh; box-sizing: border-box">
+    <div style="display: flex; align-items: center; gap: 10px; padding: 0 8px 22px">
+      <div style="width: 38px; height: 38px; border-radius: 12px; background: #FF5A36; border: 2px solid #1A1423; display: flex; align-items: center; justify-content: center; transform: rotate(-8deg)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1A1423" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-14 9 9-14 5z"/><path d="M14 4l1 2M19 9l2 1M17 3l-1 3"/></svg>
+      </div>
+      <div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 22px; letter-spacing: -0.02em">Feierwerk</div>
+    </div>
+    <sc-for list="{{ nav }}" as="n" hint-placeholder-count="5">
+      <button onClick="{{ n.go }}" style="{{ n.sideStyle }}">
+        <span style="{{ n.dot }}"></span>{{ n.label }}
+      </button>
+    </sc-for>
+    <div style="flex: 1"></div>
+    <a href="Wizard.dc.html" class="lift" style="display: block; background: #FFD23F; border: 2px solid #1A1423; border-radius: 18px; box-shadow: 4px 4px 0 #1A1423; padding: 14px; font-weight: 700; font-size: 15px">+ Neue Feier planen<div style="font-weight: 400; font-size: 13px; margin-top: 4px">In 2 Minuten zum fertigen Plan</div></a>
+  </aside>
+
+  <main style="min-width: 0; display: flex; flex-direction: column; min-height: 100vh">
+    <div class="pad" style="flex: 1; padding: 32px 40px 40px; max-width: 1180px; width: 100%; box-sizing: border-box">
+
+      <sc-if value="{{ vHome }}" hint-placeholder-val="{{ true }}">
+        <div class="view">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+            <div style="font-size: 15px; font-weight: 500">Hallo Sandra!</div>
+            <button aria-label="Benachrichtigungen, 3 neu" class="lift" style="width: 46px; height: 46px; border-radius: 23px; border: 2px solid #1A1423; background: #FFFFFF; box-shadow: 3px 3px 0 #1A1423; position: relative; display: flex; align-items: center; justify-content: center">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1A1423" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>
+              <span style="position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; border-radius: 11px; background: #FF5A36; border: 2px solid #1A1423; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; box-sizing: border-box">3</span>
+            </button>
+          </div>
+          <h1 class="hero-t" style="margin: 14px 0 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 60px; line-height: 0.98; letter-spacing: -0.035em; max-width: 760px">Noch <span style="background: #B79CFF; padding: 0 10px; border-radius: 14px; border: 2px solid #1A1423; display: inline-block; transform: rotate(-2deg)">{{ days }} Tage</span> bis Lenas Party.</h1>
+
+          <div class="bleed" style="margin: 26px -40px 0; border-top: 2px solid #1A1423; border-bottom: 2px solid #1A1423; background: #FFD23F; overflow: hidden; padding: 10px 0" aria-hidden="true">
+            <div class="marq" style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 20px; gap: 28px; white-space: nowrap">
+              <span>KINDERGEBURTSTAG ✦ HOCHZEIT ✦ TAUFE ✦ GARTENPARTY ✦ SILVESTER ✦ FIRMENFEIER ✦ RUNDER GEBURTSTAG ✦</span><span>KINDERGEBURTSTAG ✦ HOCHZEIT ✦ TAUFE ✦ GARTENPARTY ✦ SILVESTER ✦ FIRMENFEIER ✦ RUNDER GEBURTSTAG ✦</span>
+            </div>
+          </div>
+
+          <div class="cols stagger" style="display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 22px; margin-top: 30px">
+            <button onClick="{{ goParty }}" class="lift floaty" style="text-align: left; background: #B79CFF; border: 2px solid #1A1423; border-radius: 28px; box-shadow: 6px 6px 0 #1A1423; padding: 26px; display: flex; flex-direction: column; gap: 18px">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px">
+                <div>
+                  <span style="display: inline-block; background: #FFFFFF; border: 2px solid #1A1423; border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 700">KINDERGEBURTSTAG · EINHORN</span>
+                  <div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 34px; line-height: 1; margin-top: 12px; letter-spacing: -0.02em">Lenas 7. Geburtstag</div>
+                  <div style="font-size: 15px; margin-top: 6px; font-weight: 500">Sa, 13. März 2027 · 15–18 Uhr · zu Hause</div>
+                </div>
+                <svg width="92" height="92" viewBox="0 0 92 92" role="img" aria-label="Planung zu 46 Prozent erledigt" style="flex-shrink: 0">
+                  <circle cx="46" cy="46" r="38" fill="#FFFFFF" stroke="#1A1423" stroke-width="2"/>
+                  <circle cx="46" cy="46" r="30" fill="none" stroke="#EDE6F7" stroke-width="10"/>
+                  <circle cx="46" cy="46" r="30" fill="none" stroke="#FF5A36" stroke-width="10" stroke-linecap="round" stroke-dasharray="86.7 188.5" transform="rotate(-90 46 46)"/>
+                  <text x="46" y="51" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="17" fill="#1A1423">46%</text>
+                </svg>
+              </div>
+              <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+                <div style="background: #FFFFFF; border: 2px solid #1A1423; border-radius: 16px; padding: 10px 12px"><div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 24px">9/14</div><div style="font-size: 12px; font-weight: 500">Zusagen</div></div>
+                <div style="background: #FFFFFF; border: 2px solid #1A1423; border-radius: 16px; padding: 10px 12px"><div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 24px">7/12</div><div style="font-size: 12px; font-weight: 500">Wünsche weg</div></div>
+                <div style="background: #FFFFFF; border: 2px solid #1A1423; border-radius: 16px; padding: 10px 12px"><div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 24px">11/24</div><div style="font-size: 12px; font-weight: 500">Aufgaben</div></div>
+              </div>
+              <div style="display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 15px">Planung öffnen<span style="width: 40px; height: 40px; border-radius: 20px; background: #1A1423; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+            </button>
+
+            <div style="display: flex; flex-direction: column; gap: 16px">
+              <a href="Wizard.dc.html" class="lift" style="display: block; background: #FF5A36; border: 2px solid #1A1423; border-radius: 24px; box-shadow: 4px 4px 0 #1A1423; padding: 20px">
+                <div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 26px; line-height: 1.05">+ Neue Feier planen</div>
+                <div style="font-size: 14px; margin-top: 6px; font-weight: 500">Ein paar Fragen – und dein Plan steht.</div>
+              </a>
+              <div class="card lift" style="padding: 18px; display: flex; gap: 14px; align-items: center; background: #3DDC97">
+                <div style="width: 56px; height: 56px; border-radius: 16px; background: #FFFFFF; border: 2px solid #1A1423; display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0"><div style="font-size: 10px; font-weight: 700">DEZ</div><div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 22px; line-height: 1">31</div></div>
+                <div style="flex: 1"><div style="font-weight: 700; font-size: 17px">Silvesterparty</div><div style="font-size: 13px; font-weight: 500">22 Gäste · mit DJ · 40 % geplant</div></div>
+              </div>
+              <div class="card" style="padding: 18px">
+                <div style="display: flex; justify-content: space-between; align-items: center">
+                  <div style="font-weight: 700; font-size: 15px">Gerade passiert</div>
+                  <span class="pulse" style="width: 10px; height: 10px; border-radius: 5px; background: #3DDC97; border: 2px solid #1A1423"></span>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 12px; font-size: 14px">
+                  <div><b>Mia</b> hat zugesagt – mit Bruder Leo <span style="color: #5E5668">· vor 5 Min.</span></div>
+                  <div><b>Jonas</b> hat ein Geschenk reserviert <span style="color: #5E5668">· vor 1 Std.</span></div>
+                  <div><b>Emma</b> wünscht sich „Fliegerlied“ <span style="color: #5E5668">· gestern</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ vParty }}" hint-placeholder-val="{{ false }}">
+        <div class="view">
+          <button onClick="{{ goHome }}" style="border: none; background: none; font-weight: 700; font-size: 14px; padding: 10px 0; cursor: pointer">← Meine Feiern</button>
+          <div style="background: #B79CFF; border: 2px solid #1A1423; border-radius: 28px; box-shadow: 6px 6px 0 #1A1423; padding: 26px; margin-top: 6px">
+            <div class="cols" style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: end">
+              <div>
+                <span style="display: inline-block; background: #FFFFFF; border: 2px solid #1A1423; border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 700">KINDERGEBURTSTAG · EINHORN</span>
+                <h1 class="hero-t" style="margin: 12px 0 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 52px; line-height: 0.98; letter-spacing: -0.03em">Lenas 7. Geburtstag</h1>
+                <div style="font-size: 15px; margin-top: 8px; font-weight: 500">Sa, 13. März 2027 · 15–18 Uhr · zu Hause · 16 Personen</div>
+              </div>
+              <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+                <sc-for list="{{ flip }}" as="f" hint-placeholder-count="4">
+                  <div style="background: #1A1423; color: #FFFFFF; border-radius: 14px; padding: 10px 6px 8px; text-align: center; min-width: 58px; position: relative">
+                    <div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 30px; line-height: 1">{{ f.v }}</div>
+                    <div style="font-size: 11px; margin-top: 4px; color: #D9D2E4">{{ f.l }}</div>
+                    <div style="position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: #B79CFF; opacity: 0.6"></div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px">
+              <a href="Guest.dc.html" class="lift" style="height: 48px; padding: 0 20px; border-radius: 24px; background: #FFFFFF; border: 2px solid #1A1423; box-shadow: 3px 3px 0 #1A1423; font-weight: 700; font-size: 15px; display: flex; align-items: center">Gästeseite ansehen</a>
+              <button onClick="{{ copyLink }}" class="lift" style="height: 48px; padding: 0 20px; border-radius: 24px; background: #FFD23F; border: 2px solid #1A1423; box-shadow: 3px 3px 0 #1A1423; font-weight: 700; font-size: 15px">{{ copyLabel }}</button>
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 30px">
+            <h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 26px">Die App denkt mit</h2>
+            <div style="display: flex; gap: 8px">
+              <button onClick="{{ prevHint }}" aria-label="Vorheriger Hinweis" class="lift" style="width: 44px; height: 44px; border-radius: 22px; border: 2px solid #1A1423; background: #FFFFFF; box-shadow: 2px 2px 0 #1A1423; font-size: 18px; font-weight: 700">‹</button>
+              <button onClick="{{ nextHint }}" aria-label="Nächster Hinweis" class="lift" style="width: 44px; height: 44px; border-radius: 22px; border: 2px solid #1A1423; background: #FFFFFF; box-shadow: 2px 2px 0 #1A1423; font-size: 18px; font-weight: 700">›</button>
+            </div>
+          </div>
+          <div style="overflow: hidden; margin-top: 14px; border-radius: 24px; border: 2px solid #1A1423; box-shadow: 4px 4px 0 #1A1423">
+            <div class="track" style="transform: {{ hintShift }}">
+              <sc-for list="{{ hints }}" as="h" hint-placeholder-count="4">
+                <div style="flex: 0 0 100%; box-sizing: border-box; padding: 24px; background: {{ h.bg }}; display: flex; gap: 18px; align-items: center; flex-wrap: wrap">
+                  <div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 48px; line-height: 1; width: 72px">{{ h.big }}</div>
+                  <div style="flex: 1; min-width: 200px"><div style="font-weight: 700; font-size: 19px">{{ h.title }}</div><div style="font-size: 14px; margin-top: 4px; font-weight: 500">{{ h.text }}</div></div>
+                  <button class="lift" style="height: 46px; padding: 0 18px; border-radius: 23px; background: #1A1423; color: #FFFFFF; border: 2px solid #1A1423; font-weight: 700; font-size: 14px">{{ h.cta }}</button>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          <div style="display: flex; gap: 6px; justify-content: center; margin-top: 12px">
+            <sc-for list="{{ hintDots }}" as="d" hint-placeholder-count="4"><button onClick="{{ d.go }}" aria-label="{{ d.label }}" style="{{ d.style }}"></button></sc-for>
+          </div>
+
+          <div class="bento stagger" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 26px">
+            <button onClick="{{ goGuests }}" class="card lift span2" style="grid-column: span 2; text-align: left; padding: 20px; background: #FFFFFF">
+              <div style="display: flex; justify-content: space-between"><div style="font-weight: 700; font-size: 17px">Gäste</div><div style="font-size: 13px; font-weight: 700">→</div></div>
+              <div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 44px; line-height: 1; margin-top: 10px">9<span style="font-size: 20px"> / 14 zugesagt</span></div>
+              <div style="display: flex; gap: 4px; margin-top: 14px">
+                <sc-for list="{{ seats }}" as="s" hint-placeholder-count="14"><span style="{{ s.style }}"></span></sc-for>
+              </div>
+            </button>
+            <button onClick="{{ goWishes }}" class="card lift" style="text-align: left; padding: 20px; background: #FF8FC7">
+              <div style="font-weight: 700; font-size: 17px">Wunschliste</div>
+              <div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 44px; line-height: 1; margin-top: 10px">5</div>
+              <div style="font-size: 13px; font-weight: 500; margin-top: 4px">Wünsche noch offen</div>
+            </button>
+            <button onClick="{{ goTodos }}" class="card lift" style="text-align: left; padding: 20px; background: #FFD23F">
+              <div style="font-weight: 700; font-size: 17px">Aufgaben</div>
+              <div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 44px; line-height: 1; margin-top: 10px">2</div>
+              <div style="font-size: 13px; font-weight: 500; margin-top: 4px">diese Woche fällig</div>
+            </button>
+            <div class="card" style="padding: 20px; background: #FFFFFF">
+              <div style="font-weight: 700; font-size: 17px">Budget</div>
+              <div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 30px; margin-top: 10px">180 €<span style="font-size: 15px"> / 250 €</span></div>
+              <div style="height: 14px; border: 2px solid #1A1423; border-radius: 8px; margin-top: 10px; overflow: hidden; background: #FFF4E6"><div style="width: 72%; height: 100%; background: #3DDC97; border-right: 2px solid #1A1423"></div></div>
+            </div>
+            <button onClick="{{ goVendors }}" class="card lift" style="text-align: left; padding: 20px; background: #7CC6FE">
+              <div style="font-weight: 700; font-size: 17px">Anbieter</div>
+              <div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 44px; line-height: 1; margin-top: 10px">8</div>
+              <div style="font-size: 13px; font-weight: 500; margin-top: 4px">in deiner Nähe</div>
+            </button>
+            <div class="card" style="padding: 20px; background: #FFFFFF">
+              <div style="font-weight: 700; font-size: 17px">Wetter</div>
+              <div style="font-size: 14px; font-weight: 500; margin-top: 10px; line-height: 1.45">Feier ist drinnen – kein Plan B nötig. Prognose erscheint ab 6. März.</div>
+            </div>
+            <button onClick="{{ toggleMusic }}" class="card lift" style="text-align: left; padding: 20px; background: {{ musicBg }}">
+              <div style="font-weight: 700; font-size: 17px">Kinderdisco</div>
+              <div style="font-size: 14px; font-weight: 500; margin-top: 10px">{{ musicText }}</div>
+              <div style="margin-top: 12px; width: 52px; height: 30px; border-radius: 15px; border: 2px solid #1A1423; background: #FFFFFF; position: relative"><span style="{{ musicKnob }}"></span></div>
+            </button>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ vGuests }}" hint-placeholder-val="{{ false }}">
+        <div class="view">
+          <button onClick="{{ goParty }}" style="border: none; background: none; font-weight: 700; font-size: 14px; padding: 10px 0; cursor: pointer">← Lenas 7. Geburtstag</button>
+          <h1 class="hero-t" style="margin: 6px 0 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 52px; letter-spacing: -0.03em; line-height: 1">Gäste & Wünsche</h1>
+          <div style="position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 420px; margin-top: 20px; border: 2px solid #1A1423; border-radius: 999px; background: #FFFFFF; padding: 4px; box-shadow: 3px 3px 0 #1A1423">
+            <span style="{{ pillStyle }}"></span>
+            <button onClick="{{ tabGuests }}" style="position: relative; height: 42px; border: none; background: transparent; font-weight: 700; font-size: 15px; cursor: pointer">Gäste (14)</button>
+            <button onClick="{{ tabWishes }}" style="position: relative; height: 42px; border: none; background: transparent; font-weight: 700; font-size: 15px; cursor: pointer">Wunschliste (12)</button>
+          </div>
+          <sc-if value="{{ gtGuests }}" hint-placeholder-val="{{ true }}">
+            <div class="cols stagger view" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 22px">
+              <sc-for list="{{ guests }}" as="g" hint-placeholder-count="8">
+                <div class="card" style="padding: 14px; display: flex; gap: 12px; align-items: center">
+                  <div style="width: 46px; height: 46px; border-radius: 23px; border: 2px solid #1A1423; background: {{ g.bg }}; display: flex; align-items: center; justify-content: center; font-weight: 800; font-family: 'Bricolage Grotesque', sans-serif; font-size: 18px; flex-shrink: 0">{{ g.initial }}</div>
+                  <div style="flex: 1; min-width: 0"><div style="font-weight: 700; font-size: 16px">{{ g.name }}</div><div style="font-size: 13px; color: #5E5668; margin-top: 2px">{{ g.note }}</div></div>
+                  <span style="{{ g.badge }}">{{ g.status }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+          <sc-if value="{{ gtWishes }}" hint-placeholder-val="{{ false }}">
+            <div class="view">
+              <button onClick="{{ toggleSurprise }}" class="card" style="margin-top: 22px; width: 100%; max-width: 560px; display: flex; gap: 14px; align-items: center; padding: 14px 16px; text-align: left; cursor: pointer">
+                <div style="flex: 1"><div style="font-weight: 700; font-size: 16px">Überraschungs-Modus</div><div style="font-size: 13px; color: #5E5668; margin-top: 2px">Du siehst nur, dass etwas reserviert ist – nicht von wem.</div></div>
+                <span style="width: 56px; height: 32px; border-radius: 16px; border: 2px solid #1A1423; background: {{ surBg }}; position: relative; flex-shrink: 0; transition: background .2s"><span style="{{ surKnob }}"></span></span>
+              </button>
+              <div class="bento stagger" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 18px">
+                <sc-for list="{{ wishes }}" as="w" hint-placeholder-count="8">
+                  <div class="card" style="padding: 14px; background: {{ w.bg }}">
+                    <div style="height: 86px; border-radius: 14px; border: 2px solid #1A1423; background: #FFFFFF; display: flex; align-items: center; justify-content: center">
+                      <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#1A1423" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1.5S9 8 12 8zm0 0c2-4 6-4 6-1.5S15 8 12 8z"/></svg>
+                    </div>
+                    <div style="font-weight: 700; font-size: 15px; margin-top: 10px; line-height: 1.25">{{ w.title }}</div>
+                    <div style="font-size: 13px; margin-top: 2px">{{ w.price }}</div>
+                    <span style="{{ w.badge }}">{{ w.label }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ vTodos }}" hint-placeholder-val="{{ false }}">
+        <div class="view">
+          <button onClick="{{ goParty }}" style="border: none; background: none; font-weight: 700; font-size: 14px; padding: 10px 0; cursor: pointer">← Lenas 7. Geburtstag</button>
+          <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap">
+            <h1 class="hero-t" style="margin: 6px 0 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 52px; letter-spacing: -0.03em; line-height: 1">Aufgaben</h1>
+            <div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 28px">{{ doneCount }} / {{ total }} erledigt</div>
+          </div>
+          <div style="height: 22px; border: 2px solid #1A1423; border-radius: 12px; margin-top: 16px; background: #FFFFFF; overflow: hidden; box-shadow: 3px 3px 0 #1A1423">
+            <div style="height: 100%; width: {{ pct }}; background: #3DDC97; border-right: 2px solid #1A1423; transition: width .5s cubic-bezier(.2,.9,.25,1.2)"></div>
+          </div>
+          <div class="cols" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 24px">
+            <sc-for list="{{ groups }}" as="grp" hint-placeholder-count="4">
+              <div class="card" style="padding: 18px; background: {{ grp.bg }}">
+                <div style="display: flex; justify-content: space-between; align-items: baseline"><div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 20px">{{ grp.title }}</div><div style="font-size: 13px; font-weight: 700">{{ grp.date }}</div></div>
+                <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 12px">
+                  <sc-for list="{{ grp.items }}" as="t" hint-placeholder-count="3">
+                    <button onClick="{{ t.toggle }}" style="display: flex; gap: 12px; align-items: center; text-align: left; background: #FFFFFF; border: 2px solid #1A1423; border-radius: 14px; padding: 10px 12px; cursor: pointer; min-height: 52px">
+                      <span style="{{ t.box }}"><sc-if value="{{ t.done }}" hint-placeholder-val="{{ false }}"><svg class="pop" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1A1423" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></sc-if></span>
+                      <span style="flex: 1; min-width: 0"><span style="{{ t.txt }}">{{ t.label }}</span><span style="display: block; font-size: 12px; color: #5E5668; margin-top: 2px">{{ t.meta }}</span></span>
+                    </button>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ vVendors }}" hint-placeholder-val="{{ false }}">
+        <div class="view">
+          <button onClick="{{ goParty }}" style="border: none; background: none; font-weight: 700; font-size: 14px; padding: 10px 0; cursor: pointer">← Lenas 7. Geburtstag</button>
+          <h1 class="hero-t" style="margin: 6px 0 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 52px; letter-spacing: -0.03em; line-height: 1">In deiner Nähe</h1>
+          <div style="font-size: 15px; margin-top: 8px; font-weight: 500">Umkreis 5 km um 1130 Wien · passend für 16 Personen · Beispieldaten</div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px">
+            <sc-for list="{{ cats }}" as="c" hint-placeholder-count="6"><button onClick="{{ c.pick }}" class="lift" style="{{ c.style }}">{{ c.label }}</button></sc-for>
+          </div>
+          <div class="cols stagger view" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 22px">
+            <sc-for list="{{ vendors }}" as="v" hint-placeholder-count="3">
+              <div class="card" style="padding: 18px; display: flex; flex-direction: column; gap: 10px">
+                <div style="height: 110px; border-radius: 16px; border: 2px solid #1A1423; background: {{ v.bg }}; display: flex; align-items: flex-end; padding: 10px; box-sizing: border-box"><span style="background: #FFFFFF; border: 2px solid #1A1423; border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 700">{{ v.dist }}</span></div>
+                <div style="font-weight: 700; font-size: 17px">{{ v.name }}</div>
+                <div style="font-size: 13px; color: #5E5668">{{ v.meta }}</div>
+                <div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{ v.tags }}" as="tg" hint-placeholder-count="2"><span style="font-size: 12px; font-weight: 700; border: 2px solid #1A1423; border-radius: 999px; padding: 2px 8px; background: #FFF4E6">{{ tg.t }}</span></sc-for></div>
+                <button onClick="{{ v.ask }}" class="lift" style="{{ v.askStyle }}">{{ v.askLabel }}</button>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+
+    <nav class="bnav" style="position: sticky; bottom: 0; grid-template-columns: repeat(5, minmax(0, 1fr)); background: #FFFFFF; border-top: 2px solid #1A1423; padding: 8px 6px 14px">
+      <sc-for list="{{ nav }}" as="n" hint-placeholder-count="5">
+        <button onClick="{{ n.go }}" style="{{ n.bStyle }}"><span style="{{ n.bDot }}"></span>{{ n.short }}</button>
+      </sc-for>
+    </nav>
+  </main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { view: 'home', gtab: 'guests', surprise: false, hint: 0, copied: false, music: false, cat: 'cater', asked: {}, done: { a1: true, a2: true, a3: true, b1: true } };
+  }
+  componentDidMount() {
+    this.t1 = setInterval(() => this.forceUpdate(), 1000);
+    this.t2 = setInterval(() => { if (this.state.view === 'party') this.setState({ hint: (this.state.hint + 1) % 4 }); }, 6000);
+  }
+  componentWillUnmount() { clearInterval(this.t1); clearInterval(this.t2); }
+  renderVals() {
+    const s = this.state, set = (o) => this.setState(o);
+    const ms = Math.max(0, new Date(2027, 2, 13, 15, 0, 0).getTime() - Date.now());
+    const pad = (n) => (n < 10 ? '0' : '') + n;
+    const navDefs = [['home', 'Meine Feiern', 'Feiern', '#FFD23F'], ['party', 'Lenas Party', 'Party', '#B79CFF'], ['guests', 'Gäste & Wünsche', 'Gäste', '#FF8FC7'], ['todos', 'Aufgaben', 'To-dos', '#3DDC97'], ['vendors', 'In der Nähe', 'Nähe', '#7CC6FE']];
+    const nav = navDefs.map(n => {
+      const on = s.view === n[0];
+      return { label: n[1], short: n[2], go: () => set({ view: n[0] }),
+        sideStyle: 'display: flex; align-items: center; gap: 12px; text-align: left; height: 48px; padding: 0 14px; border-radius: 14px; cursor: pointer; font-size: 15px; font-weight: 700; ' + (on ? 'background: ' + n[3] + '; border: 2px solid #1A1423; box-shadow: 3px 3px 0 #1A1423;' : 'background: transparent; border: 2px solid transparent;'),
+        dot: 'width: 12px; height: 12px; border-radius: 6px; border: 2px solid #1A1423; background: ' + (on ? '#FFFFFF' : n[3]) + ';',
+        bStyle: 'border: none; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; padding: 6px 0; cursor: pointer; min-height: 48px;',
+        bDot: 'width: ' + (on ? '34px' : '14px') + '; height: 14px; border-radius: 7px; border: 2px solid #1A1423; background: ' + n[3] + '; transition: width .3s;' };
+    });
+    const hintsBase = [
+      { big: '5', title: 'Gäste haben noch nicht geantwortet', text: 'Antwort bis 27. Feb. erbeten – soll ich freundlich erinnern?', cta: 'Erinnern', bg: '#FFD23F' },
+      { big: '2×', title: 'Nussallergie bei den Kindern', text: 'Gleich an Konditorei und Caterer weitergeben?', cta: 'Weitergeben', bg: '#FF8FC7' },
+      { big: '9', title: 'Gäste ohne Geschenk, nur 5 Wünsche offen', text: 'Füge mit Lena noch ein paar Wünsche hinzu.', cta: 'Wünsche ergänzen', bg: '#7CC6FE' },
+      { big: '7', title: 'Tage bis die Torte bestellt sein muss', text: 'Die Konditorei braucht 5 Tage Vorlauf.', cta: 'Anbieter ansehen', bg: '#3DDC97' }
+    ];
+    const statusBadge = (k) => 'display: inline-block; margin-top: 8px; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; border: 2px solid #1A1423; white-space: nowrap; background: ' + (k === 'yes' ? '#3DDC97' : k === 'open' ? '#FFD23F' : '#FFFFFF') + ';';
+    const guestsBase = [
+      ['Mia + Leo', '2 Kinder · Abholung 18:00', 'yes', '#B79CFF'], ['Jonas', 'Nussallergie · Abholung 18:15', 'yes', '#FFD23F'],
+      ['Emma', 'Vegetarisch', 'yes', '#FF8FC7'], ['Noah', 'Eingeladen am 2. Feb.', 'open', '#7CC6FE'],
+      ['Sofia', 'Nussallergie · Mama bleibt', 'yes', '#3DDC97'], ['Paul', 'Eingeladen am 2. Feb.', 'open', '#FF8FC7'],
+      ['Ella', 'Eingeladen am 2. Feb.', 'open', '#FFD23F'], ['Oma & Opa', '2 Erwachsene · bringen Kuchen', 'yes', '#B79CFF']
+    ];
+    const wishesBase = [
+      ['Einhorn-Bastelset', 'ca. 25 €', 'Emma', '#B79CFF'], ['Fahrradhelm, Größe S', 'ca. 35 €', null, '#7CC6FE'],
+      ['Buch: Das kleine Gespenst', 'ca. 15 €', 'Oma & Opa', '#FFD23F'], ['Rollschuhe (gemeinsam)', '35 von 60 €', 'group', '#FF8FC7'],
+      ['Malkasten, 24 Farben', 'ca. 18 €', null, '#3DDC97'], ['Puzzle 200 Teile', 'ca. 12 €', 'Jonas', '#7CC6FE'],
+      ['Glitzer-Tattoos', 'ca. 8 €', null, '#FFD23F'], ['Hörspiel-Box', 'ca. 20 €', null, '#B79CFF']
+    ];
+    const d = s.done;
+    const groupsBase = [
+      { title: '4 Wochen vorher', date: 'bis 13. Feb.', bg: '#FFD23F', items: [['a1', 'Gästeliste festlegen', 'Du'], ['a2', 'Einladungslink verschicken', 'Du'], ['a3', 'Wunschliste mit Lena befüllen', 'Du'], ['a4', 'Motto entscheiden', 'Du · offene Frage aus dem Assistenten']] },
+      { title: '2 Wochen vorher', date: 'bis 27. Feb.', bg: '#FF8FC7', items: [['b1', 'Einhorn-Torte bestellen', 'Thomas · vorgeschlagen'], ['b2', 'Allergien an Konditorei weitergeben', 'Thomas · vorgeschlagen'], ['b3', 'Offene Gäste erinnern', 'automatisch']] },
+      { title: '1 Woche vorher', date: 'bis 6. März', bg: '#7CC6FE', items: [['c1', 'Nachbarn vorwarnen', 'Du · vorgeschlagen'], ['c2', 'Finale Personenzahl ans Catering', 'Du'], ['c3', 'Deko und Mitgebsel kaufen', 'Thomas']] },
+      { title: 'Am Vortag', date: '12. März', bg: '#3DDC97', items: [['d1', 'Erinnerung mit Adresse an alle Gäste', 'automatisch'], ['d2', 'Abholzeiten und Notfallnummern drucken', 'Du']] }
+    ];
+    let total = 0, doneCount = 0;
+    const groups = groupsBase.map(g => ({ title: g.title, date: g.date, bg: g.bg, items: g.items.map(it => {
+      total++; const on = !!d[it[0]]; if (on) doneCount++;
+      return { label: it[1], meta: it[2], done: on,
+        box: 'width: 28px; height: 28px; border-radius: 9px; border: 2px solid #1A1423; flex-shrink: 0; display: flex; align-items: center; justify-content: center; box-sizing: border-box; background: ' + (on ? '#3DDC97' : '#FFFFFF') + ';',
+        txt: 'display: block; font-size: 15px; font-weight: 700; ' + (on ? 'text-decoration: line-through; color: #5E5668;' : ''),
+        toggle: () => { const nd = Object.assign({}, d); nd[it[0]] = !on; set({ done: nd }); } };
+    }) }));
+    const catDefs = [['cater', 'Catering', '#FFD23F'], ['cake', 'Torten', '#FF8FC7'], ['room', 'Partyräume', '#B79CFF'], ['bounce', 'Hüpfburg', '#3DDC97'], ['dj', 'DJ', '#7CC6FE'], ['photo', 'Fotograf', '#FFD23F']];
+    const vdata = {
+      cater: [['Kinderbuffet Sonnenschein', '€€ · ab 10 Personen', '1,2 km', ['Kindermenüs', 'Nussfrei']], ['Fingerfood Manufaktur', '€€ · Lieferung inklusive', '2,0 km', ['Vegetarisch', 'Allergene markiert']], ['Pizza-Party-Service', '€ · ab 8 Personen', '3,4 km', ['Kinderliebling', 'Glutenfrei']]],
+      cake: [['Zuckerwerk Konditorei', '€€ · 5 Tage Vorlauf', '0,8 km', ['Motivtorten', 'Nussfrei']], ['Backstube am Eck', '€ · 3 Tage Vorlauf', '1,6 km', ['Cupcakes', 'Vegan']]],
+      room: [['Spielraum Kunterbunt', '€€ · bis 20 Kinder', '2,4 km', ['Mit Betreuung', 'Sa frei']]],
+      bounce: [['Hüpfburg-Verleih Ost', '€ · Lieferung + Aufbau', '4,1 km', ['Für Garten', 'Strom nötig']]],
+      dj: [['DJ Kinderdisco', '€€ · 2 Stunden', '3,0 km', ['Kinderlieder', 'Spiele']]],
+      photo: [['Fotostudio Augenblick', '€€€ · ab 1 Stunde', '2,7 km', ['Familienfotos']]]
+    };
+    const catBg = (catDefs.find(c => c[0] === s.cat) || catDefs[0])[2];
+    return {
+      days: Math.floor(ms / 86400000),
+      flip: [{ v: Math.floor(ms / 86400000), l: 'Tage' }, { v: pad(Math.floor(ms / 3600000) % 24), l: 'Std.' }, { v: pad(Math.floor(ms / 60000) % 60), l: 'Min.' }, { v: pad(Math.floor(ms / 1000) % 60), l: 'Sek.' }],
+      nav: nav,
+      vHome: s.view === 'home', vParty: s.view === 'party', vGuests: s.view === 'guests', vTodos: s.view === 'todos', vVendors: s.view === 'vendors',
+      goHome: () => set({ view: 'home' }), goParty: () => set({ view: 'party' }), goGuests: () => set({ view: 'guests', gtab: 'guests' }), goWishes: () => set({ view: 'guests', gtab: 'wishes' }), goTodos: () => set({ view: 'todos' }), goVendors: () => set({ view: 'vendors' }),
+      copyLink: () => { set({ copied: true }); setTimeout(() => this.setState({ copied: false }), 2000); },
+      copyLabel: s.copied ? 'Link kopiert!' : 'Link teilen',
+      hints: hintsBase, hintShift: 'translateX(-' + (s.hint * 100) + '%)',
+      prevHint: () => set({ hint: (s.hint + 3) % 4 }), nextHint: () => set({ hint: (s.hint + 1) % 4 }),
+      hintDots: hintsBase.map((h, i) => ({ label: 'Hinweis ' + (i + 1), go: () => set({ hint: i }), style: 'height: 12px; border-radius: 6px; border: 2px solid #1A1423; cursor: pointer; padding: 0; transition: width .3s; width: ' + (i === s.hint ? '34px' : '12px') + '; background: ' + (i === s.hint ? '#1A1423' : '#FFFFFF') + ';' })),
+      seats: Array.from({ length: 14 }, (_, i) => ({ style: 'flex: 1; height: 26px; border-radius: 8px; border: 2px solid #1A1423; background: ' + (i < 9 ? '#3DDC97' : '#FFF4E6') + ';' })),
+      toggleMusic: () => set({ music: !s.music }),
+      musicBg: s.music ? '#7CC6FE' : '#FFFFFF', musicText: s.music ? 'Liederwünsche auf der Gästeseite aktiv' : 'Liederwünsche für die Gäste aktivieren',
+      musicKnob: 'position: absolute; top: 3px; left: ' + (s.music ? '25px' : '3px') + '; width: 20px; height: 20px; border-radius: 10px; background: #1A1423; transition: left .25s cubic-bezier(.2,.9,.25,1.4);',
+      gtGuests: s.gtab === 'guests', gtWishes: s.gtab === 'wishes',
+      tabGuests: () => set({ gtab: 'guests' }), tabWishes: () => set({ gtab: 'wishes' }),
+      pillStyle: 'position: absolute; top: 4px; bottom: 4px; width: calc(50% - 4px); border-radius: 999px; background: #FF8FC7; border: 2px solid #1A1423; box-sizing: border-box; transition: left .35s cubic-bezier(.2,.9,.25,1.2); left: ' + (s.gtab === 'guests' ? '4px' : '50%') + ';',
+      guests: guestsBase.map(g => ({ name: g[0], note: g[1], initial: g[0].charAt(0), bg: g[3], status: g[2] === 'yes' ? 'Zugesagt' : 'Offen', badge: statusBadge(g[2]).replace('margin-top: 8px; ', '') })),
+      toggleSurprise: () => set({ surprise: !s.surprise }),
+      surBg: s.surprise ? '#3DDC97' : '#FFFFFF',
+      surKnob: 'position: absolute; top: 3px; left: ' + (s.surprise ? '27px' : '3px') + '; width: 22px; height: 22px; border-radius: 11px; background: #1A1423; transition: left .25s cubic-bezier(.2,.9,.25,1.4);',
+      wishes: wishesBase.map(w => {
+        let label = 'Noch offen', k = 'open';
+        if (w[2] === 'group') { label = s.surprise ? 'Reserviert' : '3 Gäste legen zusammen'; k = 'yes'; }
+        else if (w[2]) { label = s.surprise ? 'Reserviert' : 'Von ' + w[2]; k = 'yes'; }
+        return { title: w[0], price: w[1], bg: w[3], label: label, badge: statusBadge(k) };
+      }),
+      groups: groups, total: total, doneCount: doneCount, pct: Math.round(doneCount / total * 100) + '%',
+      cats: catDefs.map(c => ({ label: c[1], pick: () => set({ cat: c[0] }), style: 'height: 44px; padding: 0 16px; border-radius: 999px; border: 2px solid #1A1423; font-weight: 700; font-size: 14px; ' + (c[0] === s.cat ? 'background: ' + c[2] + '; box-shadow: 3px 3px 0 #1A1423;' : 'background: #FFFFFF; box-shadow: none;') })),
+      vendors: (vdata[s.cat] || []).map(v => {
+        const on = !!s.asked[v[0]];
+        return { name: v[0], meta: v[1], dist: v[2], bg: catBg, tags: v[3].map(t => ({ t: t })),
+          askLabel: on ? 'Angefragt ✓' : 'Anfrage senden',
+          askStyle: 'height: 46px; border-radius: 23px; border: 2px solid #1A1423; font-weight: 700; font-size: 14px; box-shadow: 3px 3px 0 #1A1423; ' + (on ? 'background: #3DDC97;' : 'background: #FF5A36;'),
+          ask: () => { const a = Object.assign({}, s.asked); a[v[0]] = !on; set({ asked: a }); } };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>
