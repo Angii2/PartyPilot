@@ -65,15 +65,17 @@ export default async function GuestPage({ params }: { params: Promise<{ token: s
           className="relative mb-6 overflow-hidden rounded-3xl p-6 shadow-card sm:p-8 lg:sticky lg:top-10 lg:mb-0"
           style={{ background: theme.hero, color: theme.heroInk }}
         >
-          <OccasionArt art={theme.art} className="pointer-events-none absolute -right-6 -top-4 h-32 w-36 opacity-90 sm:h-40 sm:w-48" />
           <div className="relative">
-            <span className="inline-flex rounded-full bg-white/90 px-2.5 py-1">
-              <OctivoLogo size="sm" />
-            </span>
-            <p className="mt-5 text-sm font-semibold" style={{ color: theme.heroMuted }}>
+            <div className="flex items-start justify-between gap-3">
+              <span className="inline-flex rounded-full bg-white/90 px-2.5 py-1">
+                <OctivoLogo size="sm" />
+              </span>
+              <OccasionArt art={theme.art} className="pointer-events-none -mr-2 -mt-2 h-24 w-28 shrink-0 sm:h-28 sm:w-32" />
+            </div>
+            <p className="mt-1 text-sm font-semibold" style={{ color: theme.heroMuted }}>
               {typeDef.emoji} {event.custom_type_label ?? typeDef.label}
             </p>
-            <h1 className={cn("mt-1 max-w-[15ch] break-words text-4xl leading-tight sm:text-5xl", theme.fontClass, theme.titleClass)}>
+            <h1 className={cn("mt-1 break-words text-4xl leading-tight sm:text-5xl", theme.fontClass, theme.titleClass)}>
               {event.title}
             </h1>
             <p className="mt-3" style={{ color: theme.heroMuted }}>

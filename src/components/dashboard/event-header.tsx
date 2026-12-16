@@ -14,7 +14,7 @@ export function EventHeader({ event }: { event: EventRow }) {
       className="relative mb-8 overflow-hidden rounded-3xl px-6 py-6 shadow-card sm:px-8"
       style={{ background: theme.hero, color: theme.heroInk }}
     >
-      <OccasionArt art={theme.art} className="pointer-events-none absolute -right-4 -top-6 hidden h-36 w-44 opacity-90 sm:block" />
+      <OccasionArt art={theme.art} className="pointer-events-none absolute right-3 top-2 hidden h-32 w-40 opacity-90 sm:block" />
       <div className="relative max-w-[calc(100%-9rem)] max-sm:max-w-none">
         <span className="text-sm font-semibold" style={{ color: theme.heroMuted }}>
           {typeDef.emoji} {event.custom_type_label ?? typeDef.label} · Look „{theme.name}“
