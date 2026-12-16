@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { EVENT_TYPES } from "@/lib/events/eventTypes";
 import { OctivoLogo } from "@/components/brand/octivo-logo";
-import { OctivoAssistantAvatar } from "@/components/brand/octivo-assistant-avatar";
+import { OctivoMark } from "@/components/brand/octivo-mark";
 
 const PILLARS = [
   {
@@ -46,7 +46,7 @@ export default function LandingPage() {
 
       <main>
         <section className="mx-auto flex max-w-4xl flex-col items-center px-6 pb-20 pt-12 text-center">
-          <OctivoAssistantAvatar size="xl" className="mb-6" />
+          <OctivoMark size={120} className="mb-6" />
           <span className="mb-6 inline-flex items-center gap-2 rounded-full bg-octivo-100 px-4 py-1.5 text-sm font-medium text-octivo-700">
             Plan smart with Party Pilot.
           </span>

@@ -84,7 +84,7 @@ export default async function GuestPage({ params }: { params: Promise<{ token: s
         </div>
       </div>
 
-      <p className="mt-10 text-center text-xs text-ink/30">Geplant mit 🐙 Party Pilot</p>
+      <p className="mt-10 text-center text-xs text-ink/30">Geplant mit Party Pilot</p>
     </div>
   );
 }

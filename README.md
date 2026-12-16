@@ -12,23 +12,23 @@ Hochzeiten sind bewusst nicht Teil des MVP.
 
 ## Marke
 
-Party Pilot tritt als ein durchgängiger Oktopus-Charakter auf:
+Das Logo liegt unter `public/brand/partypilot-logo.png`; daraus sind auch die
+App-Icons (`src/app/icon.png`, `src/app/apple-icon.png`) erzeugt.
 
-- **`OctivoMark`** (`src/components/brand/octivo-mark.tsx`) ist die reine
-  Bildmarke - ein minimalistischer, geometrischer Oktopus (Kuppelkopf + sechs
-  gleichmäßige Tentakel-Striche), ohne Cartoon-Gesicht. Aus wiederholbaren
-  Formeln statt Freihandkurven gebaut, damit er bei jeder Größe symmetrisch
-  bleibt.
-- **`OctivoLogo`** kombiniert die Marke mit dem Schriftzug „Party Pilot“ und sitzt
-  konsistent in Navbar, Sidebar, Login/Registrierung und im Gäste-Header.
-- **`OctivoAssistantAvatar`** ist dasselbe Zeichen als Maskottchen (mit
-  Punktaugen, in einer Teal-Farbchip, sanft schwebende Idle-Animation) und ist
-  überall der Party-Pilot-KI-Assistent - im Chat-Panel, in proaktiven Hinweisen
-  (`OctivoTip`) und in leeren Listenzuständen (`EmptyState`).
-- Die Markenfarbe ist ein eigenständiges Teal (`octivo` in
-  `tailwind.config.ts`), getrennt von den Produktfarben (Koralle bleibt die
-  primäre Aktionsfarbe für Buttons), damit die Maskottchen-Identität klar
-  erkennbar bleibt, ohne jede Komponente im Screen neu einzufärben.
+- **Bildmarke** (`OctivoMark` in `src/components/brand/octivo-mark.tsx`): ein
+  Papierflieger mit Konfetti-Spur, als schlankes Linien-Icon nachgezeichnet.
+  `variant="mono"` zeichnet ihn einfarbig (z. B. weiß auf Teal).
+- **Schriftzug** (`PartyPilotWordmark` / `OctivoLogo`): „partypilot“ in
+  runder Schrift (Nunito) – „party“ in Teal, „pil“ und „t“ in Pink, das „o“
+  in Gold, mit kleinem Funken über dem „l“.
+- **Assistent** (`OctivoAssistantAvatar`): der Papierflieger weiß auf einem
+  Teal-Chip, überall dort, wo die KI spricht.
+- **Farben** (`brand` und `octivo` in `tailwind.config.ts`): Teal `#22807F`,
+  Pink `#DC447D`, Gold `#E0A03A`, Himmelblau `#E1F7FD`. Koralle bleibt die
+  Farbe für Aktions-Buttons.
+
+Die Komponenten heißen intern noch `Octivo…`, damit bestehende Importe
+funktionieren; sichtbar ist überall „Party Pilot“.
 
 ## Tech-Stack
 

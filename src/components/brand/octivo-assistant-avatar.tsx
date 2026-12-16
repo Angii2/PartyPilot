@@ -11,12 +11,11 @@ const CHIP_SIZE: Record<Size, string> = {
   xl: "h-24 w-24",
 };
 
-const MARK_SIZE: Record<Size, number> = { sm: 18, md: 26, lg: 38, xl: 56 };
+const MARK_SIZE: Record<Size, number> = { sm: 20, md: 28, lg: 42, xl: 62 };
 
 /**
  * The face of Party Pilot, the app's AI planning assistant - the same mark used for the
- * logo, but colored in as a friendly character: a solid teal chip, dot
- * eyes, and a gentle idle float. This is the one component every
+ * logo, drawn in white on a solid teal chip with a gentle idle float. This is the one component every
  * assistant touchpoint (chat header, dashboard tips, empty states) should
  * render, so the mascot reads as one consistent character rather than a
  * different icon on every screen.
@@ -33,13 +32,13 @@ export function OctivoAssistantAvatar({
   return (
     <span
       className={cn(
-        "relative inline-flex shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-octivo-500 to-octivo-600 text-cream shadow-soft",
+        "relative inline-flex shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-octivo-500 to-octivo-600 text-white shadow-soft",
         CHIP_SIZE[size],
         mood === "idle" && "animate-octivo-float",
         className
       )}
     >
-      <OctivoMark size={MARK_SIZE[size]} eyes eyeColor="#FBF8F3" />
+      <OctivoMark size={MARK_SIZE[size]} variant="mono" trail={size !== "sm"} className="translate-x-[-4%]" />
       {mood === "thinking" && (
         <span className="absolute -bottom-1 -right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-sunny-500 ring-2 ring-cream">
           <span className="h-1.5 w-1.5 animate-octivo-pulse rounded-full bg-ink/60" />

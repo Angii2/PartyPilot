@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Inter } from "next/font/google";
+import { Fraunces, Inter, Nunito } from "next/font/google";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -13,6 +13,13 @@ const inter = Inter({
   variable: "--font-sans",
 });
 
+// Rounded type for the "partypilot" wordmark from the logo.
+const nunito = Nunito({
+  subsets: ["latin"],
+  variable: "--font-logo",
+  weight: ["800"],
+});
+
 export const metadata: Metadata = {
   title: "Party Pilot – Plan smart with Party Pilot.",
   description:
@@ -22,12 +29,12 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#FBF8F3",
+  themeColor: "#E1F7FD",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="de" className={`${fraunces.variable} ${inter.variable}`}>
+    <html lang="de" className={`${fraunces.variable} ${inter.variable} ${nunito.variable}`}>
       <body className="font-sans antialiased">{children}</body>
     </html>
   );

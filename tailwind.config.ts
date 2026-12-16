@@ -38,13 +38,21 @@ const config: Config = {
         // Party Pilot brand teal - the octopus mark, mascot chip and brand
         // accents live in this color; product actions keep using coral so
         // the rebrand doesn't require re-tuning every button in the app.
+        // Colors taken from the Party Pilot logo. The `octivo` scale keeps its
+        // name so existing classes keep working, but now matches the logo teal.
         octivo: {
-          50: "#EAF6F4",
-          100: "#CDEAE6",
-          300: "#7FC4BA",
-          500: "#1F7A6C",
-          600: "#166357",
-          700: "#0F4A41",
+          50: "#E1F7FD",
+          100: "#C6ECF2",
+          300: "#7CC3C2",
+          500: "#22807F",
+          600: "#1B6B6A",
+          700: "#145352",
+        },
+        brand: {
+          teal: "#22807F",
+          pink: "#DC447D",
+          gold: "#E0A03A",
+          sky: "#E1F7FD",
         },
       },
       // Icons use h-4.5 / w-4.5; Tailwind has no 4.5 step by default, so
@@ -55,6 +63,7 @@ const config: Config = {
       fontFamily: {
         display: ["var(--font-display)", "system-ui", "sans-serif"],
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        logo: ["var(--font-logo)", "var(--font-sans)", "system-ui", "sans-serif"],
       },
       borderRadius: {
         xl2: "1.25rem",
