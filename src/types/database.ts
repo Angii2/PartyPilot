@@ -7,6 +7,7 @@ export type EventType =
   | "kindergeburtstag"
   | "erwachsenengeburtstag"
   | "taufe"
+  | "hochzeit"
   | "party"
   | "sonstiges";
 

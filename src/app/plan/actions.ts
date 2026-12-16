@@ -17,6 +17,7 @@ const DEFAULT_BUDGET_CATEGORIES: Record<EventType, string[]> = {
   kindergeburtstag: ["Essen", "Getränke", "Deko", "Spiele & Aktivitäten", "Mitgebsel", "Location", "Sonstiges"],
   erwachsenengeburtstag: ["Essen", "Getränke", "Location", "Musik / DJ", "Deko", "Sonstiges"],
   taufe: ["Essen", "Kaffee & Kuchen", "Location", "Deko", "Fotograf", "Sonstiges"],
+  hochzeit: ["Location", "Essen & Getränke", "Torte", "Fotograf", "Musik / DJ / Band", "Blumen & Deko", "Kleidung & Ringe", "Papeterie", "Sonstiges"],
   party: ["Getränke", "Essen", "Location", "Musik / DJ", "Deko", "Sonstiges"],
   sonstiges: ["Essen", "Getränke", "Location", "Deko", "Sonstiges"],
 };

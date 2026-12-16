@@ -87,7 +87,7 @@ export function PlanWizard() {
           Welche Feier möchtest du planen?
         </h1>
         <p className="mb-8 text-ink/60">Wähle einen Anlass – der Rest passt sich automatisch an.</p>
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-5">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
           {EVENT_TYPES.map((t) => (
             <button
               key={t.type}

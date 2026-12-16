@@ -8,7 +8,8 @@ beantwortet ein paar Fragen, die KI erstellt daraus einen individuellen Plan
 (Empfehlungen, Aufgaben, Einkaufsliste), und Gäste nehmen über einen persönlichen
 Link teil – ganz ohne eigenen Account.
 
-Hochzeiten sind bewusst nicht Teil des MVP.
+Unterstützte Anlässe: Kindergeburtstag, Erwachsenengeburtstag, Hochzeit,
+Taufe, Party und Sonstiges.
 
 ## Marke
 
@@ -178,7 +179,7 @@ tests/                     Vitest-Unit-Tests
 
 ## Was fehlt bzw. bewusst nicht im MVP ist
 
-Gemäß Spezifikation nicht implementiert: Hochzeiten, Social-Network-Features,
+Gemäß Spezifikation nicht implementiert: Social-Network-Features,
 öffentliche Profile, komplexes Chat-System, Song-Ranking/-Voting,
 Marketplace, eigenes Bezahlsystem, vollständige Spotify-/Apple-Music-
 Integration. Die DJ-Ansicht ist aktuell Teil des (authentifizierten)
