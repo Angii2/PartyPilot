@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaultGuestSettings, getOccasion, offers, OCCASIONS, VENDOR_LABELS, VENDOR_QUERIES } from "@/lib/events/occasions";
+import { defaultGuestSettings, getOccasion, hiddenAreas, mainArea, offers, OCCASIONS, startAreas, VENDOR_LABELS, VENDOR_QUERIES, visibleAreas } from "@/lib/events/occasions";
 import { bottomNavFor, navItemsFor } from "@/components/dashboard/nav-items";
 import { MockAiProvider } from "@/lib/ai/providers/mockProvider";
 import { getQuestionsForEventType } from "@/lib/events/eventTypes";
@@ -60,6 +60,34 @@ describe("navigation per occasion", () => {
     const { main, more } = bottomNavFor("taufe");
     const all = [...main, ...more].map((i) => i.label);
     expect(new Set(all).size).toBe(all.length);
+  });
+});
+
+describe("menu starts small", () => {
+  const labels = (type: Parameters<typeof navItemsFor>[0], enabled: string[] | null) =>
+    navItemsFor(type, enabled).map((i) => i.label);
+
+  it("shows only the core plus the main area for a new event", () => {
+    expect(labels("kindergeburtstag", [])).toEqual(["Dashboard", "Gäste", "Aufgaben", "Wunschliste", "Einstellungen"]);
+    expect(labels("taufe", [])).toEqual(["Dashboard", "Gäste", "Aufgaben", "Ablauf & Infos", "Einstellungen"]);
+    expect(labels("party", [])).toContain("Musik");
+  });
+
+  it("adds an area the host switched on, but never one the occasion lacks", () => {
+    expect(labels("taufe", ["budget"])).toContain("Budget");
+    expect(labels("taufe", ["musik"])).not.toContain("Musik");
+    expect(labels("hochzeit", ["wunschliste"])).not.toContain("Wunschliste");
+  });
+
+  it("keeps everything for events from before the setting existed", () => {
+    expect(visibleAreas("hochzeit", null)).toContain("dienstleister");
+    expect(hiddenAreas("hochzeit", null)).toEqual([]);
+  });
+
+  it("starts weddings with budget and vendors", () => {
+    expect(startAreas("hochzeit")).toEqual(["budget", "dienstleister"]);
+    expect(mainArea("hochzeit")).toBe("ablauf");
+    expect(bottomNavFor("kindergeburtstag", []).main.map((i) => i.label)).toEqual(["Übersicht", "Gäste", "Aufgaben", "Wunschliste"]);
   });
 });
 

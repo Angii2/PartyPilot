@@ -9,7 +9,14 @@ import {
   Gift,
   CalendarClock,
 } from "lucide-react";
-import { offers } from "@/lib/events/occasions";
+import {
+  hiddenAreas,
+  offers,
+  visibleAreas,
+  type AreaKey,
+} from "@/lib/events/occasions";
+import { AddAreasCard } from "@/components/dashboard/menu-areas";
+import { addMenuAreaAction } from "./settings/actions";
 import { createClient } from "@/lib/supabase/server";
 import { getEventForHost } from "@/lib/data/events";
 import { getDashboardOverview } from "@/lib/data/overview";
@@ -67,6 +74,15 @@ export default async function DashboardOverviewPage({
       .eq("event_id", eventId),
   ]);
   const type = event.event_type;
+  const { data: menu } = await supabase
+    .from("event_settings")
+    .select("enabled_areas")
+    .eq("event_id", eventId)
+    .maybeSingle();
+  const enabledAreas = menu?.enabled_areas ?? null;
+  const visible = new Set(visibleAreas(type, enabledAreas));
+  const show = (area: AreaKey) => visible.has(area);
+  const addable = hiddenAreas(type, enabledAreas);
 
   const tip = computeOctivoTip(overview, recommendationCount ?? 0);
   const tipLink = octivoTipLink(eventId, tip.action);
@@ -101,63 +117,64 @@ export default async function DashboardOverviewPage({
             { label: "erledigt", value: overview.tasks.erledigt },
           ]}
         />
-        <StatCard
-          title="Budget"
-          icon={Wallet}
-          href={`/dashboard/${eventId}/budget`}
-          rows={[
-            {
-              label: "geplant",
-              value: formatCurrency(overview.budget.planned),
-            },
-            {
-              label: "ausgegeben",
-              value: formatCurrency(overview.budget.actual),
-            },
-            {
-              label: "verfügbar",
-              value:
-                overview.budget.available != null
-                  ? formatCurrency(overview.budget.available)
-                  : "–",
-            },
-          ]}
-        />
-        <StatCard
-          title="Essen"
-          icon={UtensilsCrossed}
-          href={`/dashboard/${eventId}/food`}
-          rows={[
-            { label: "Gäste", value: overview.food.guestCount },
-            {
-              label: "Ernährungswünsche",
-              value: overview.food.preferenceCount,
-            },
-            { label: "Allergien", value: overview.food.allergyCount },
-          ]}
-        />
-        {offers(type, "schedule") &&
-          (type === "hochzeit" ||
-            type === "taufe" ||
-            !offers(type, "songs")) && (
-            <StatCard
-              title="Ablauf & Infos"
-              icon={CalendarClock}
-              href={`/dashboard/${eventId}/info`}
-              rows={[
-                { label: "Programmpunkte", value: scheduleCount ?? 0 },
-                ...(offers(type, "contributions")
-                  ? [
-                      {
-                        label: "Beiträge von Gästen",
-                        value: contributionCount ?? 0,
-                      },
-                    ]
-                  : []),
-              ]}
-            />
-          )}
-        {offers(type, "wishlist") && (
+        {show("budget") && (
+          <StatCard
+            title="Budget"
+            icon={Wallet}
+            href={`/dashboard/${eventId}/budget`}
+            rows={[
+              {
+                label: "geplant",
+                value: formatCurrency(overview.budget.planned),
+              },
+              {
+                label: "ausgegeben",
+                value: formatCurrency(overview.budget.actual),
+              },
+              {
+                label: "verfügbar",
+                value:
+                  overview.budget.available != null
+                    ? formatCurrency(overview.budget.available)
+                    : "–",
+              },
+            ]}
+          />
+        )}
+        {show("essen") && (
+          <StatCard
+            title="Essen"
+            icon={UtensilsCrossed}
+            href={`/dashboard/${eventId}/food`}
+            rows={[
+              { label: "Gäste", value: overview.food.guestCount },
+              {
+                label: "Ernährungswünsche",
+                value: overview.food.preferenceCount,
+              },
+              { label: "Allergien", value: overview.food.allergyCount },
+            ]}
+          />
+        )}
+        {show("ablauf") && (
+          <StatCard
+            title="Ablauf & Infos"
+            icon={CalendarClock}
+            href={`/dashboard/${eventId}/info`}
+            rows={[
+              { label: "Programmpunkte", value: scheduleCount ?? 0 },
+              ...(offers(type, "contributions")
+                ? [
+                    {
+                      label: "Beiträge von Gästen",
+                      value: contributionCount ?? 0,
+                    },
+                  ]
+                : []),
+            ]}
+          />
+        )}
+        {show("wunschliste") && (
           <StatCard
             title="Wunschliste"
             icon={Gift}
@@ -168,7 +185,7 @@ export default async function DashboardOverviewPage({
             ]}
           />
         )}
-        {offers(type, "songs") && (
+        {show("musik") && (
           <StatCard
             title="Musik"
             icon={Music2}
@@ -177,6 +194,15 @@ export default async function DashboardOverviewPage({
           />
         )}
       </div>
+
+      {addable.length > 0 && (
+        <div className="mb-8">
+          <AddAreasCard
+            areas={addable}
+            onAdd={addMenuAreaAction.bind(null, eventId)}
+          />
+        </div>
+      )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
         <div className="min-w-0 space-y-6 lg:col-span-3">

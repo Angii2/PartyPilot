@@ -69,6 +69,18 @@ Dienstleister-Kategorien. Kurz:
 | Taufe | Ablauf Kirche → Gasthaus, Fotos, Menüwahl optional | Songwünsche, Programmbeiträge, Party-Dienstleister |
 | Party | Musik, Mitbring-Liste, Fotos | Wunschliste |
 
+### Menü startet klein
+
+Eine neue Feier zeigt im Menü nur Übersicht, Gäste, Aufgaben, den
+Hauptbereich des Anlasses (Kindergeburtstag: Wunschliste; Geburtstag und
+Party: Musik; Hochzeit, Taufe, Sonstiges: Ablauf & Infos) und die
+Einstellungen. Eine Hochzeit startet zusätzlich mit Budget und
+Dienstleistern. Weitere Bereiche fügt man auf der Übersicht („Brauchst du
+mehr?“), über „+ Bereich hinzufügen“ im Menü oder in den Einstellungen hinzu
+(`event_settings.enabled_areas`, Migration 0008). Ältere Feiern ohne diese
+Einstellung zeigen weiterhin alles. „Empfehlungen“ stehen nicht mehr im Menü
+(erreichbar über die Übersicht), der „Feed“ heißt jetzt „Neuigkeiten“.
+
 ## Dienstleister
 
 Unter „Dienstleister“ sucht der Gastgeber Anbieter je Anlass (Hochzeit:

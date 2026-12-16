@@ -3,14 +3,24 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
+import { Menu, Plus, X } from "lucide-react";
 import { bottomNavFor } from "./nav-items";
 import type { EventType } from "@/types/database";
 import { cn } from "@/lib/utils";
 
-export function BottomNav({ eventId, eventType }: { eventId: string; eventType?: EventType | null }) {
+export function BottomNav({
+  eventId,
+  eventType,
+  enabledAreas,
+  canAddAreas,
+}: {
+  eventId: string;
+  eventType?: EventType | null;
+  enabledAreas?: string[] | null;
+  canAddAreas?: boolean;
+}) {
   const pathname = usePathname();
-  const { main: BOTTOM_NAV_ITEMS, more: MORE_NAV_ITEMS } = bottomNavFor(eventType);
+  const { main: BOTTOM_NAV_ITEMS, more: MORE_NAV_ITEMS } = bottomNavFor(eventType, enabledAreas);
   const [moreOpen, setMoreOpen] = useState(false);
 
   return (
@@ -42,6 +52,16 @@ export function BottomNav({ eventId, eventType }: { eventId: string; eventType?:
                   </Link>
                 );
               })}
+              {canAddAreas && (
+                <Link
+                  href={`/dashboard/${eventId}/settings#bereiche`}
+                  onClick={() => setMoreOpen(false)}
+                  className="flex flex-col items-center gap-1.5 rounded-2xl border border-dashed border-octivo-300 px-2 py-4 text-center text-xs font-medium text-octivo-600"
+                >
+                  <Plus className="h-5 w-5" />
+                  Bereich hinzufügen
+                </Link>
+              )}
             </div>
           </div>
         </div>

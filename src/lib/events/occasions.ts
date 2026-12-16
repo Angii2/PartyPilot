@@ -299,3 +299,85 @@ export function defaultGuestSettings(type: EventType) {
     guest_can_see_task_list: m.guestTasks === "on",
   };
 }
+
+/* ------------------------------------------------------------------------ */
+/* Areas in the host's menu                                                  */
+/* ------------------------------------------------------------------------ */
+
+/**
+ * The host's menu starts small: guests, tasks and the one area that matters
+ * most for the occasion. Everything else the occasion offers can be added
+ * with one tap ("+ Bereich hinzufügen") and removed again.
+ */
+export type AreaKey = "ablauf" | "wunschliste" | "musik" | "essen" | "budget" | "dienstleister" | "fotos" | "neuigkeiten";
+
+export const AREA_INFO: Record<AreaKey, { label: string; description: string }> = {
+  ablauf: { label: "Ablauf & Infos", description: "Programm des Tages, Dresscode, Anfahrt und Hinweise für Gäste" },
+  wunschliste: { label: "Wunschliste", description: "Gäste reservieren Geschenke, nichts kommt doppelt" },
+  musik: { label: "Musik", description: "Songwünsche der Gäste und eure Playlist" },
+  essen: { label: "Essen", description: "Allergien, Essenswünsche und Einkaufsliste" },
+  budget: { label: "Budget", description: "Was ist geplant, was schon ausgegeben?" },
+  dienstleister: { label: "Dienstleister", description: "Anbieter suchen, merken und als gebucht markieren" },
+  fotos: { label: "Fotos", description: "Gäste laden ihre Fotos hoch" },
+  neuigkeiten: { label: "Neuigkeiten", description: "Kurze Nachrichten an alle Gäste" },
+};
+
+const AREA_MODULE: Partial<Record<AreaKey, ModuleKey>> = {
+  ablauf: "schedule",
+  wunschliste: "wishlist",
+  musik: "songs",
+  dienstleister: "vendors",
+  fotos: "photos",
+};
+
+const AREA_ORDER: AreaKey[] = ["ablauf", "wunschliste", "musik", "essen", "budget", "dienstleister", "fotos", "neuigkeiten"];
+
+/** The area that is always in the menu for this occasion. */
+export function mainArea(type: EventType): AreaKey {
+  switch (type) {
+    case "kindergeburtstag":
+      return "wunschliste";
+    case "erwachsenengeburtstag":
+    case "party":
+      return "musik";
+    default:
+      return "ablauf";
+  }
+}
+
+/** Areas this occasion offers at all (main area first). */
+export function offeredAreas(type: EventType): AreaKey[] {
+  const offered = AREA_ORDER.filter((a) => {
+    const m = AREA_MODULE[a];
+    return !m || offers(type, m);
+  });
+  const main = mainArea(type);
+  return [main, ...offered.filter((a) => a !== main)];
+}
+
+/** Extra areas a new event starts with, besides the main one. */
+export function startAreas(type: EventType): AreaKey[] {
+  return type === "hochzeit" ? ["budget", "dienstleister"] : [];
+}
+
+/**
+ * Areas shown in the menu. `enabled` null = an event from before this
+ * setting existed: show everything the occasion offers, so nothing a host
+ * already used disappears.
+ */
+export function visibleAreas(type: EventType, enabled: readonly string[] | null | undefined): AreaKey[] {
+  const offered = offeredAreas(type);
+  if (enabled == null) return offered;
+  const main = mainArea(type);
+  return offered.filter((a) => a === main || enabled.includes(a));
+}
+
+/** Offered areas that are not in the menu yet - candidates for "+ Bereich hinzufügen". */
+export function hiddenAreas(type: EventType, enabled: readonly string[] | null | undefined): AreaKey[] {
+  const visible = new Set(visibleAreas(type, enabled));
+  return offeredAreas(type).filter((a) => !visible.has(a));
+}
+
+export function isAreaKey(value: string): value is AreaKey {
+  return value in AREA_INFO;
+}

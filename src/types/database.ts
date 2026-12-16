@@ -228,6 +228,8 @@ export interface EventSettingsRow {
   ask_meal_choice: boolean;
   ask_kids_pickup: boolean;
   guest_can_add_contributions: boolean;
+  /** Extra areas in the host's menu; null = all the occasion offers */
+  enabled_areas: string[] | null;
   updated_at: string;
 }
 

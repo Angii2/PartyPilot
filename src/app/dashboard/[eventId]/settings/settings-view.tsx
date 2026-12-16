@@ -1,6 +1,7 @@
 "use client";
 
 import { offers, type ModuleKey } from "@/lib/events/occasions";
+import { MenuAreasCard } from "@/components/dashboard/menu-areas";
 import type { EventType } from "@/types/database";
 
 import { useTransition } from "react";
@@ -10,7 +11,7 @@ import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/ca
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import type { EventRow, EventSettingsRow } from "@/types/database";
-import { deleteEventAction, updateEventDetailsAction, updateEventSettingsAction } from "./actions";
+import { deleteEventAction, setMenuAreasAction, updateEventDetailsAction, updateEventSettingsAction } from "./actions";
 
 type ToggleName =
   | "guest_can_suggest_songs"
@@ -53,6 +54,11 @@ export function SettingsView({
 
   return (
     <div className="space-y-6">
+      <MenuAreasCard
+        eventType={event.event_type}
+        enabled={settings?.enabled_areas ?? null}
+        onSave={(areas) => setMenuAreasAction(eventId, areas)}
+      />
       <Card>
         <CardHeader>
           <CardTitle>Eventdetails</CardTitle>

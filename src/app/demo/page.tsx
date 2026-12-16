@@ -1,10 +1,9 @@
 import Link from "next/link";
-import { Users, ListChecks, Wallet, UtensilsCrossed, Music2, Gift, Circle } from "lucide-react";
+import { Circle } from "lucide-react";
+import { DemoTiles } from "@/components/demo/demo-tiles";
 import { EventHeader } from "@/components/dashboard/event-header";
-import { StatCard } from "@/components/dashboard/stat-card";
 import { PilotChat } from "@/components/dashboard/pilot-chat";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
-import { formatCurrency } from "@/lib/utils";
 import { DEMO_OPEN_TASKS, demoEvent, demoSnapshot } from "@/lib/demo/data";
 import { demoAskAction } from "./actions";
 import type { EventRow } from "@/types/database";
@@ -15,14 +14,7 @@ export default function DemoOverviewPage() {
   return (
     <main className="mx-auto w-full max-w-5xl px-5 py-8 sm:px-8 lg:py-10 xl:max-w-6xl">
       <EventHeader event={event as unknown as EventRow} />
-      <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        <StatCard title="Gäste" icon={Users} href="/demo/gast/kindergeburtstag" rows={[{ label: "eingeladen", value: s.guestCounts.eingeladen }, { label: "zugesagt", value: s.guestCounts.zugesagt }, { label: "abgesagt", value: s.guestCounts.abgesagt }, { label: "offen", value: s.guestCounts.offen }]} />
-        <StatCard title="Aufgaben" icon={ListChecks} href="/demo" rows={[{ label: "offen", value: s.taskCounts.offen }, { label: "erledigt", value: s.taskCounts.erledigt }]} />
-        <StatCard title="Budget" icon={Wallet} href="/demo" rows={[{ label: "geplant", value: formatCurrency(s.budget.planned) }, { label: "ausgegeben", value: formatCurrency(s.budget.actual) }, { label: "verfügbar", value: formatCurrency((s.budget.total ?? 0) - s.budget.actual) }]} />
-        <StatCard title="Wunschliste" icon={Gift} href="/demo/wunschliste" rows={[{ label: "vergeben", value: s.wishlist.taken }, { label: "offen", value: s.wishlist.total - s.wishlist.taken }]} />
-        <StatCard title="Essen" icon={UtensilsCrossed} href="/demo" rows={[{ label: "Gäste", value: s.guestCounts.total }, { label: "Allergien", value: s.food.allergies.length }]} />
-        <StatCard title="Musik" icon={Music2} href="/demo" rows={[{ label: "Songwünsche", value: s.music.total }]} />
-      </div>
+      <DemoTiles s={s} />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
         <div className="min-w-0 space-y-6 lg:col-span-3">

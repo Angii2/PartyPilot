@@ -20,6 +20,7 @@ export default async function DemoInfoPage({ searchParams }: { searchParams: Pro
     ask_meal_choice: m.mealChoice === "on",
     ask_kids_pickup: m.kidsPickup === "on",
     guest_can_add_contributions: m.contributions === "on",
+    enabled_areas: null,
     updated_at: "",
     ...info,
   };

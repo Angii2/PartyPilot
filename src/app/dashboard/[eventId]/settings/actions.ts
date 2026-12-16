@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { deleteEventsCompletely } from "@/lib/data/deleteEvent";
+import { isAreaKey, offeredAreas } from "@/lib/events/occasions";
 
 export async function updateEventDetailsAction(eventId: string, formData: FormData) {
   const supabase = await createClient();
@@ -64,4 +65,28 @@ export async function deleteEventAction(eventId: string, confirmTitle: string) {
 
   await deleteEventsCompletely([event.id]);
   redirect("/plan");
+}
+
+/** Which extra areas appear in the host's menu (the main area always does). */
+export async function setMenuAreasAction(eventId: string, areas: string[]) {
+  const supabase = await createClient();
+  const { data: event } = await supabase.from("events").select("event_type").eq("id", eventId).maybeSingle();
+  if (!event) return;
+  const offered = new Set<string>(offeredAreas(event.event_type));
+  const clean = [...new Set(areas)].filter((a) => isAreaKey(a) && offered.has(a));
+  await supabase.from("event_settings").update({ enabled_areas: clean }).eq("event_id", eventId);
+  revalidatePath(`/dashboard/${eventId}`, "layout");
+}
+
+/** One tap on the dashboard: add a single area to the menu. */
+export async function addMenuAreaAction(eventId: string, area: string) {
+  if (!isAreaKey(area)) return;
+  const supabase = await createClient();
+  const [{ data: event }, { data: settings }] = await Promise.all([
+    supabase.from("events").select("event_type").eq("id", eventId).maybeSingle(),
+    supabase.from("event_settings").select("enabled_areas").eq("event_id", eventId).maybeSingle(),
+  ]);
+  if (!event) return;
+  const current = settings?.enabled_areas ?? offeredAreas(event.event_type);
+  await setMenuAreasAction(eventId, [...current, area]);
 }

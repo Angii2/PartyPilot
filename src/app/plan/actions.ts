@@ -12,7 +12,7 @@ import {
 } from "@/lib/events/eventTypes";
 import type { EventType } from "@/types/database";
 import { slugify } from "@/lib/utils";
-import { defaultGuestSettings, getOccasion } from "@/lib/events/occasions";
+import { defaultGuestSettings, getOccasion, startAreas } from "@/lib/events/occasions";
 
 const DEFAULT_BUDGET_CATEGORIES: Record<EventType, string[]> = {
   kindergeburtstag: ["Essen", "Getränke", "Deko", "Spiele & Aktivitäten", "Mitgebsel", "Location", "Sonstiges"],
@@ -142,6 +142,8 @@ export async function createEventAction(input: CreateEventInput) {
     ask_meal_choice: occasion.modules.mealChoice === "on",
     ask_kids_pickup: occasion.modules.kidsPickup === "on",
     guest_can_add_contributions: occasion.modules.contributions === "on",
+    // The menu starts small; more areas are one tap away.
+    enabled_areas: startAreas(input.eventType),
     gift_note: occasion.modules.giftNote === "on" && occasion.giftNoteExample ? occasion.giftNoteExample : null,
   });
   if (occasion.scheduleTemplate.length > 0 && occasion.modules.schedule === "on") {
