@@ -1,4 +1,4 @@
-import { Users, ListChecks, Wallet, UtensilsCrossed, Music2, CheckCircle2, Circle } from "lucide-react";
+import { Users, ListChecks, Wallet, UtensilsCrossed, Music2, CheckCircle2, Circle, Gift } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getEventForHost } from "@/lib/data/events";
 import { getDashboardOverview } from "@/lib/data/overview";
@@ -92,6 +92,15 @@ export default async function DashboardOverviewPage({
             { label: "Gäste", value: overview.food.guestCount },
             { label: "Ernährungswünsche", value: overview.food.preferenceCount },
             { label: "Allergien", value: overview.food.allergyCount },
+          ]}
+        />
+        <StatCard
+          title="Wunschliste"
+          icon={Gift}
+          href={`/dashboard/${eventId}/wishlist`}
+          rows={[
+            { label: "vergeben", value: overview.wishlist.taken },
+            { label: "offen", value: overview.wishlist.open },
           ]}
         />
         <StatCard

@@ -42,6 +42,7 @@ export function formatStatusForPrompt(s: EventStatusSnapshot): string {
     ...s.budget.byCategory.map((c) => `  - ${c.category}: geplant ${euro(c.planned)}, ausgegeben ${euro(c.actual)}`),
     `Allergien laut Zusagen: ${s.food.allergies.length ? s.food.allergies.join("; ") : "keine angegeben"}.`,
     `Ernährungswünsche: ${s.food.preferences.length ? s.food.preferences.join("; ") : "keine angegeben"}.`,
+    `Wunschliste: ${s.wishlist.taken} von ${s.wishlist.total} Geschenken vergeben${s.wishlist.openTitles.length ? `; noch offen: ${s.wishlist.openTitles.join(", ")}` : ""}.`,
     `Songwünsche: ${s.music.total}${s.music.top.length ? ` – z. B. ${s.music.top.map((m) => (m.artist ? `${m.title} (${m.artist})` : m.title)).join(", ")}` : ""}.`,
   ];
   return lines.join("\n");
@@ -121,6 +122,13 @@ export function answerStatusQuestionLocally(s: EventStatusSnapshot, question: st
     const a = s.food.allergies.length ? `Allergien: ${s.food.allergies.join("; ")}.` : "Bisher hat niemand Allergien angegeben.";
     const p = s.food.preferences.length ? `Ernährungswünsche: ${s.food.preferences.join("; ")}.` : "Keine besonderen Ernährungswünsche.";
     return `${a}\n${p}`;
+  }
+
+  if (/(geschenk|wunschliste|reservier|schenken)/.test(q)) {
+    const w = s.wishlist;
+    if (w.total === 0) return "Die Wunschliste ist noch leer. Unter „Wunschliste“ kannst du Wünsche anlegen – Gäste reservieren sie dann über ihren Link.";
+    const open = w.openTitles.length ? `\nNoch offen: ${list(w.openTitles)}.` : "\nAlle Wünsche sind vergeben!";
+    return `${w.taken} von ${w.total} Geschenken sind vergeben.${open}`;
   }
 
   if (/(song|lied|musik|playlist|dj)/.test(q)) {

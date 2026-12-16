@@ -29,6 +29,7 @@ export async function updateEventSettingsAction(eventId: string, formData: FormD
       guest_can_upload_photos: formData.get("guest_can_upload_photos") === "on",
       guest_can_suggest_songs: formData.get("guest_can_suggest_songs") === "on",
       guest_can_see_task_list: formData.get("guest_can_see_task_list") === "on",
+      guest_can_see_wishlist: formData.get("guest_can_see_wishlist") === "on",
     })
     .eq("event_id", eventId);
 

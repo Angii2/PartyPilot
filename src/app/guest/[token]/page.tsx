@@ -9,6 +9,8 @@ import { RsvpForm } from "./rsvp-form";
 import { SongForm } from "./song-form";
 import { GuestTaskList } from "./task-list";
 import { GuestPhotoUpload } from "./photo-upload";
+import { GuestWishlist } from "./wishlist";
+import { summarizeWishlist } from "@/lib/wishlist";
 import { OctivoLogo } from "@/components/brand/octivo-logo";
 
 export default async function GuestPage({ params }: { params: Promise<{ token: string }> }) {
@@ -19,17 +21,22 @@ export default async function GuestPage({ params }: { params: Promise<{ token: s
   const { guest, event } = session;
   const supabase = createServiceRoleClient();
 
-  const [{ data: settings }, { data: rsvp }, { data: posts }, { data: tasks }] = await Promise.all([
+  const [{ data: settings }, { data: rsvp }, { data: posts }, { data: tasks }, { data: wishItems }, { data: wishReservations }] = await Promise.all([
     supabase.from("event_settings").select("*").eq("event_id", event.id).single(),
     supabase.from("rsvp_responses").select("*").eq("guest_id", guest.id).maybeSingle(),
     supabase.from("event_posts").select("*").eq("event_id", event.id).order("created_at", { ascending: false }).limit(10),
     supabase.from("tasks").select("*").eq("event_id", event.id).neq("status", "erledigt").order("created_at"),
+    supabase.from("wishlist_items").select("*").eq("event_id", event.id).order("sort_order").order("created_at"),
+    supabase.from("wishlist_reservations").select("*").eq("event_id", event.id),
   ]);
 
   const typeDef = getEventTypeDef(event.event_type);
   const showTasks = settings?.guest_can_see_task_list ?? true;
   const showSongs = settings?.guest_can_suggest_songs ?? true;
   const showPhotoUpload = settings?.guest_can_upload_photos ?? true;
+  const showWishlist = settings?.guest_can_see_wishlist ?? true;
+  // Guests only learn whether a wish is taken - never who took it.
+  const wishlist = summarizeWishlist(wishItems ?? [], wishReservations ?? [], { viewerGuestId: guest.id });
 
   return (
     <div className="min-h-screen bg-cream px-4 py-10 sm:px-6 lg:px-10 lg:py-14">
@@ -58,6 +65,7 @@ export default async function GuestPage({ params }: { params: Promise<{ token: s
 
         <div className="min-w-0 space-y-6">
           <RsvpForm token={token} plusOneAllowed={guest.plus_one_allowed} existing={rsvp ?? null} />
+          {showWishlist && <GuestWishlist token={token} summary={wishlist} />}
           {showSongs && <SongForm token={token} />}
           {showTasks && tasks && tasks.length > 0 && (
             <GuestTaskList token={token} guestId={guest.id} tasks={tasks} />

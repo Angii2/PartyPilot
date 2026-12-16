@@ -73,6 +73,7 @@ export interface EventStatusSnapshot {
   budget: { total: number | null; planned: number; actual: number; byCategory: { category: string; planned: number; actual: number }[] };
   food: { allergies: string[]; preferences: string[] };
   music: { total: number; top: { title: string; artist: string | null; status: MusicStatus }[] };
+  wishlist: { total: number; taken: number; openTitles: string[] };
 }
 
 export interface PilotSource {

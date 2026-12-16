@@ -94,3 +94,50 @@ export async function claimTaskAction(rawToken: string, taskId: string, claim: b
 
   revalidatePath(`/guest/${rawToken}`);
 }
+
+async function wishlistGuard(rawToken: string, itemId: string) {
+  const session = await getGuestByToken(rawToken);
+  if (!session) throw new Error("Ungültiger oder abgelaufener Link.");
+  const supabase = createServiceRoleClient();
+  const [{ data: settings }, { data: item }] = await Promise.all([
+    supabase.from("event_settings").select("guest_can_see_wishlist").eq("event_id", session.event.id).maybeSingle(),
+    supabase.from("wishlist_items").select("*").eq("id", itemId).eq("event_id", session.event.id).maybeSingle(),
+  ]);
+  if (settings && settings.guest_can_see_wishlist === false) throw new Error("Die Wunschliste ist nicht freigegeben.");
+  if (!item) throw new Error("Diesen Wunsch gibt es nicht mehr.");
+  return { session, supabase, item };
+}
+
+/**
+ * Reserves a wish for the guest behind the token. For a group gift the
+ * guest pledges an amount instead. Returns a message for the UI rather than
+ * throwing when someone else was faster.
+ */
+export async function reserveWishAction(
+  rawToken: string,
+  itemId: string,
+  amountEuro?: string
+): Promise<{ ok: boolean; message?: string }> {
+  const { session, supabase, item } = await wishlistGuard(rawToken, itemId);
+
+  let amountCents: number | null = null;
+  if (item.is_group_gift) {
+    const n = Number(String(amountEuro ?? "").replace(",", "."));
+    if (!Number.isFinite(n) || n <= 0 || n > 100_000) return { ok: false, message: "Bitte einen Betrag angeben." };
+    amountCents = Math.round(n * 100);
+  }
+
+  const { error } = await supabase.from("wishlist_reservations").upsert(
+    { item_id: item.id, event_id: session.event.id, guest_id: session.guest.id, amount_cents: amountCents },
+    { onConflict: "item_id,guest_id" }
+  );
+  revalidatePath(`/guest/${rawToken}`);
+  if (error) return { ok: false, message: "Schade – das hat gerade jemand anderes reserviert." };
+  return { ok: true };
+}
+
+export async function releaseWishAction(rawToken: string, itemId: string) {
+  const { session, supabase, item } = await wishlistGuard(rawToken, itemId);
+  await supabase.from("wishlist_reservations").delete().eq("item_id", item.id).eq("guest_id", session.guest.id);
+  revalidatePath(`/guest/${rawToken}`);
+}

@@ -88,6 +88,10 @@ const config: Config = {
           "25%": { transform: "rotate(-4deg) scaleY(0.96)" },
           "75%": { transform: "rotate(4deg) scaleY(1.04)" },
         },
+        confetti: {
+          "0%": { transform: "translateY(-20px) rotate(0deg)", opacity: "1" },
+          "100%": { transform: "translateY(420px) rotate(540deg)", opacity: "0" },
+        },
         "okti-pop": {
           "0%": { opacity: "0", transform: "translateY(12px) scale(0.96)" },
           "100%": { opacity: "1", transform: "translateY(0) scale(1)" },
@@ -103,6 +107,7 @@ const config: Config = {
         "okti-bob": "okti-bob 3.4s ease-in-out infinite",
         "okti-wiggle": "okti-wiggle 0.7s ease-in-out infinite",
         "okti-pop": "okti-pop 0.25s ease-out both",
+        confetti: "confetti 1.6s ease-in forwards",
       },
     },
   },

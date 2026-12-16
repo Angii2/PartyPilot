@@ -119,6 +119,15 @@ export function SettingsView({
             />
             Gäste können Fotos hochladen
           </label>
+          <label className="flex items-center gap-2 text-sm text-ink/70">
+            <input
+              type="checkbox"
+              name="guest_can_see_wishlist"
+              defaultChecked={settings?.guest_can_see_wishlist ?? true}
+              className="h-4 w-4 rounded border-black/20"
+            />
+            Gäste sehen die Wunschliste und können Geschenke reservieren
+          </label>
           <Button type="submit" variant="outline" disabled={isPending}>
             {saved === "settings" ? <Check className="h-4 w-4" /> : <Save className="h-4 w-4" />}
             {saved === "settings" ? "Gespeichert" : "Speichern"}

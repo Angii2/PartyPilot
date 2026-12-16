@@ -214,7 +214,32 @@ export interface EventSettingsRow {
   guest_can_upload_photos: boolean;
   guest_can_suggest_songs: boolean;
   guest_can_see_task_list: boolean;
+  guest_can_see_wishlist: boolean;
+  wishlist_surprise_mode: boolean;
   updated_at: string;
+}
+
+export interface WishlistItemRow {
+  id: string;
+  event_id: string;
+  title: string;
+  description: string | null;
+  url: string | null;
+  price_cents: number | null;
+  is_group_gift: boolean;
+  target_cents: number | null;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface WishlistReservationRow {
+  id: string;
+  item_id: string;
+  event_id: string;
+  guest_id: string;
+  amount_cents: number | null;
+  created_at: string;
 }
 
 // Minimal Database generic - enough structure for supabase-js's generics
@@ -254,6 +279,8 @@ export type Database = {
       photos: Table<PhotoRow, Partial<PhotoRow> & { event_id: string; storage_path: string }, Partial<PhotoRow>>;
       ai_recommendations: Table<AiRecommendationRow, Partial<AiRecommendationRow> & { event_id: string; category: RecommendationCategory; title: string; body: string }, Partial<AiRecommendationRow>>;
       event_settings: Table<EventSettingsRow, Partial<EventSettingsRow> & { event_id: string }, Partial<EventSettingsRow>>;
+      wishlist_items: Table<WishlistItemRow, Partial<WishlistItemRow> & { event_id: string; title: string }, Partial<WishlistItemRow>>;
+      wishlist_reservations: Table<WishlistReservationRow, Partial<WishlistReservationRow> & { item_id: string; event_id: string; guest_id: string }, Partial<WishlistReservationRow>>;
     };
     Views: { [_ in never]: never };
     Functions: { [_ in never]: never };

@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import type { EventStatusSnapshot } from "@/lib/ai/types";
+import { summarizeWishlist } from "@/lib/wishlist";
 
 function isoDate(d: Date): string {
   return d.toISOString().slice(0, 10);
@@ -13,7 +14,7 @@ function isoDate(d: Date): string {
 export async function getEventStatusSnapshot(eventId: string, eventDate: string | null): Promise<EventStatusSnapshot> {
   const supabase = await createClient();
 
-  const [guestsRes, tasksRes, budgetRes, eventRes, rsvpRes, musicRes, musicCount] = await Promise.all([
+  const [guestsRes, tasksRes, budgetRes, eventRes, rsvpRes, musicRes, musicCount, wishItemsRes, wishResRes] = await Promise.all([
     supabase.from("guests").select("name, rsvp_status, category").eq("event_id", eventId).order("name"),
     supabase.from("tasks").select("title, deadline, assignee_name, status").eq("event_id", eventId).order("deadline", { ascending: true, nullsFirst: false }),
     supabase.from("budget_items").select("category, planned_amount, actual_amount").eq("event_id", eventId),
@@ -21,7 +22,10 @@ export async function getEventStatusSnapshot(eventId: string, eventDate: string 
     supabase.from("rsvp_responses").select("food_preference, allergies").eq("event_id", eventId),
     supabase.from("music_suggestions").select("song_title, artist, status").eq("event_id", eventId).neq("status", "nicht_gewuenscht").order("created_at", { ascending: false }).limit(8),
     supabase.from("music_suggestions").select("id", { count: "exact", head: true }).eq("event_id", eventId),
+    supabase.from("wishlist_items").select("*").eq("event_id", eventId),
+    supabase.from("wishlist_reservations").select("*").eq("event_id", eventId),
   ]);
+  const wishlist = summarizeWishlist(wishItemsRes.data ?? [], wishResRes.data ?? []);
 
   const guests = guestsRes.data ?? [];
   const tasks = tasksRes.data ?? [];
@@ -69,6 +73,11 @@ export async function getEventStatusSnapshot(eventId: string, eventDate: string 
     music: {
       total: musicCount.count ?? 0,
       top: (musicRes.data ?? []).map((m) => ({ title: m.song_title, artist: m.artist, status: m.status })),
+    },
+    wishlist: {
+      total: wishlist.total,
+      taken: wishlist.taken,
+      openTitles: wishlist.items.filter((w) => w.state === "open").map((w) => w.title).slice(0, 20),
     },
   };
 }

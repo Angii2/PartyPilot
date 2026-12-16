@@ -28,6 +28,7 @@ function snapshot(overrides: Partial<EventStatusSnapshot> = {}): EventStatusSnap
     budget: { total: 300, planned: 280, actual: 180, byCategory: [{ category: "Essen", planned: 150, actual: 120 }] },
     food: { allergies: ["Nüsse"], preferences: ["vegetarisch"] },
     music: { total: 2, top: [{ title: "Fliegerlied", artist: "Donikkl", status: "wunsch" }] },
+    wishlist: { total: 3, taken: 1, openTitles: ["Fahrradhelm", "Malkasten"] },
     ...overrides,
   };
 }
@@ -51,6 +52,12 @@ describe("answerStatusQuestionLocally", () => {
     const a = answerStatusQuestionLocally(snapshot(), "Wie steht das Budget?")!;
     expect(a).toContain("noch 120 € übrig");
     expect(a).toContain("„Essen“");
+  });
+
+  it("reports the wishlist", () => {
+    const a = answerStatusQuestionLocally(snapshot(), "Welche Geschenke sind noch offen?")!;
+    expect(a).toContain("1 von 3 Geschenken");
+    expect(a).toContain("Fahrradhelm, Malkasten");
   });
 
   it("reports allergies", () => {
