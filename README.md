@@ -1,8 +1,8 @@
-# Octivo
+# Party Pilot
 
-_Plan smart with Octivo._
+_Plan smart with Party Pilot._
 
-Octivo ist ein persönlicher KI-Planer für private Feiern: Kindergeburtstage,
+Party Pilot ist ein persönlicher KI-Planer für private Feiern: Kindergeburtstage,
 Erwachsenengeburtstage, Taufen, Partys und sonstige private Anlässe. Der Gastgeber
 beantwortet ein paar Fragen, die KI erstellt daraus einen individuellen Plan
 (Empfehlungen, Aufgaben, Einkaufsliste), und Gäste nehmen über einen persönlichen
@@ -12,18 +12,18 @@ Hochzeiten sind bewusst nicht Teil des MVP.
 
 ## Marke
 
-Octivo tritt als ein durchgängiger Oktopus-Charakter auf:
+Party Pilot tritt als ein durchgängiger Oktopus-Charakter auf:
 
 - **`OctivoMark`** (`src/components/brand/octivo-mark.tsx`) ist die reine
   Bildmarke - ein minimalistischer, geometrischer Oktopus (Kuppelkopf + sechs
   gleichmäßige Tentakel-Striche), ohne Cartoon-Gesicht. Aus wiederholbaren
   Formeln statt Freihandkurven gebaut, damit er bei jeder Größe symmetrisch
   bleibt.
-- **`OctivoLogo`** kombiniert die Marke mit dem Schriftzug „Octivo“ und sitzt
+- **`OctivoLogo`** kombiniert die Marke mit dem Schriftzug „Party Pilot“ und sitzt
   konsistent in Navbar, Sidebar, Login/Registrierung und im Gäste-Header.
 - **`OctivoAssistantAvatar`** ist dasselbe Zeichen als Maskottchen (mit
   Punktaugen, in einer Teal-Farbchip, sanft schwebende Idle-Animation) und ist
-  überall der Octivo-KI-Assistent - im Chat-Panel, in proaktiven Hinweisen
+  überall der Party-Pilot-KI-Assistent - im Chat-Panel, in proaktiven Hinweisen
   (`OctivoTip`) und in leeren Listenzuständen (`EmptyState`).
 - Die Markenfarbe ist ein eigenständiges Teal (`octivo` in
   `tailwind.config.ts`), getrennt von den Produktfarben (Koralle bleibt die

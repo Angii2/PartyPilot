@@ -7,7 +7,7 @@ export function OctivoTip({ message, href, linkLabel }: { message: string; href?
     <div className="mb-6 flex items-center gap-3 rounded-3xl border border-octivo-100 bg-octivo-50 px-4 py-3.5">
       <OctivoAssistantAvatar size="sm" />
       <p className="flex-1 text-sm text-ink/80">
-        <span className="font-medium text-octivo-700">Octivo: </span>
+        <span className="font-medium text-octivo-700">Party Pilot: </span>
         {message}
       </p>
       {href && (

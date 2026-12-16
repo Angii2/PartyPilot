@@ -27,7 +27,7 @@ export function OctivoLogo({ size = "md", href, className, markOnly = false }: O
         <OctivoMark size={MARK_SIZE[size]} />
       </span>
       {!markOnly && (
-        <span className={cn("font-display font-semibold text-ink", TEXT_CLASS[size])}>Octivo</span>
+        <span className={cn("font-display font-semibold text-ink", TEXT_CLASS[size])}>Party Pilot</span>
       )}
     </span>
   );

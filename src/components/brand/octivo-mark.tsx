@@ -11,7 +11,7 @@ export interface OctivoMarkProps extends React.SVGAttributes<SVGSVGElement> {
 }
 
 /**
- * The Octivo mark: a minimal, geometric octopus - a rounded dome "head" plus
+ * The Party Pilot mark: a minimal, geometric octopus - a rounded dome "head" plus
  * six evenly-spaced, single-stroke tentacles. Deliberately simple (no
  * cartoon face, no shading) so it reads as a professional brand mark at
  * navbar sizes and doubles as a friendly mascot face when `eyes` is set.

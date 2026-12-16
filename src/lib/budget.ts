@@ -22,5 +22,5 @@ export function computeBudgetHint(items: BudgetShare[]): string | null {
   if (pct < 50) return null;
 
   const labels = top.map((i) => i.label).join(" und ");
-  return `Dein geplantes Budget wird aktuell zu ${pct} % für ${labels} verwendet. Frag gern Octivo, wo sich sparen lässt.`;
+  return `Dein geplantes Budget wird aktuell zu ${pct} % für ${labels} verwendet. Frag gern Party Pilot, wo sich sparen lässt.`;
 }

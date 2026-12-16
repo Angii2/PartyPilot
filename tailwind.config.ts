@@ -35,7 +35,7 @@ const config: Config = {
           500: "#3BC186",
           600: "#2AA06E",
         },
-        // Octivo brand teal - the octopus mark, mascot chip and brand
+        // Party Pilot brand teal - the octopus mark, mascot chip and brand
         // accents live in this color; product actions keep using coral so
         // the rebrand doesn't require re-tuning every button in the app.
         octivo: {

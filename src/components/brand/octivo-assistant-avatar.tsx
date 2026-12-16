@@ -14,7 +14,7 @@ const CHIP_SIZE: Record<Size, string> = {
 const MARK_SIZE: Record<Size, number> = { sm: 18, md: 26, lg: 38, xl: 56 };
 
 /**
- * The face of Octivo, the app's AI planning assistant - the same mark used for the
+ * The face of Party Pilot, the app's AI planning assistant - the same mark used for the
  * logo, but colored in as a friendly character: a solid teal chip, dot
  * eyes, and a gentle idle float. This is the one component every
  * assistant touchpoint (chat header, dashboard tips, empty states) should

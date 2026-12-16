@@ -15,7 +15,7 @@ const ACTION_LINK: Record<OctivoTipAction, { path: string; label: string }> = {
 };
 
 /**
- * Picks the single most useful proactive nudge for Octivo to surface on the
+ * Picks the single most useful proactive nudge for Party Pilot to surface on the
  * dashboard, e.g. "Dir fehlen noch 3 Aufgaben." Priority is "most actionable
  * first": no guests yet outranks open tasks, which outrank a pointer to
  * existing recommendations, which outranks a generic suggestion to search

@@ -4,7 +4,7 @@ Dec 9, 2026 · @Angi
 
 ## Idee und Ausgangslage
 
-Die App bündelt die komplette Planung einer Feier an einem Ort: vom Anlass über Gäste, Wunschliste und Musik bis zu Caterer und To-dos. Arbeitstitel: **Feierwerk** (Platzhalter, noch offen).
+Die App bündelt die komplette Planung einer Feier an einem Ort: vom Anlass über Gäste, Wunschliste und Musik bis zu Caterer und To-dos. Name: **Party Pilot** (Zwischenname).
 
 Auslöser war der Kindergeburtstag im Juni 2026: Eine selbst gebaute Wunschliste-Seite, auf der Gäste Geschenke reservieren konnten, hat doppelte Geschenke verhindert und allen Abstimmung erspart. Genau dieses Prinzip – Gastgeber legt an, Gäste tragen sich ohne Aufwand ein – wird zum Kern der ganzen App.
 

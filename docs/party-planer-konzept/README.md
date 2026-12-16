@@ -2,7 +2,7 @@
 
 Dieser Ordner enthält das Produktkonzept und den klickbaren Design-Prototyp,
 die im Dezember 2026 mit Claude entstanden sind. Er ergänzt die bestehende
-Octivo-App in diesem Repository und ändert keinen App-Code.
+Party-Pilot-App in diesem Repository und ändert keinen App-Code.
 
 ## Inhalt
 
@@ -19,7 +19,7 @@ Octivo-App in diesem Repository und ändert keinen App-Code.
 - Die `.dc.html`-Dateien sind im Format des Claude-Design-Canvas geschrieben
   (Template-Syntax mit `{{ … }}`, `<sc-if>`, `<sc-for>` und einem
   `DCLogic`-Skript). Sie laufen dort, nicht direkt im Browser.
-- Live-Ansicht: der Design-Canvas „Feierwerk – App-Prototyp“ in Claude.
+- Live-Ansicht: der Design-Canvas „Party Pilot – App-Prototyp“ in Claude.
 - Alle Namen, Adressen und Anbieter im Prototyp sind erfundene Beispieldaten.
 
 ## Anlass-Looks (aus dem Assistenten)

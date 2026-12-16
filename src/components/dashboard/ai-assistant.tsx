@@ -18,7 +18,7 @@ const QUICK_ACTIONS = [
 
 export function AiAssistant({ eventId }: { eventId: string }) {
   const [messages, setMessages] = useState<ChatMessage[]>([
-    { role: "assistant", content: "Hallo, ich bin Octivo! Wie kann ich dir bei deiner Feier helfen?" },
+    { role: "assistant", content: "Hallo, ich bin Party Pilot! Wie kann ich dir bei deiner Feier helfen?" },
   ]);
   const [input, setInput] = useState("");
   const [isPending, startTransition] = useTransition();
@@ -43,7 +43,7 @@ export function AiAssistant({ eventId }: { eventId: string }) {
       <CardHeader className="items-center">
         <OctivoAssistantAvatar size="sm" mood={isPending ? "thinking" : "idle"} />
         <div>
-          <CardTitle>Octivo</CardTitle>
+          <CardTitle>Party Pilot</CardTitle>
           <CardDescription>Dein KI-Planungsassistent</CardDescription>
         </div>
       </CardHeader>

@@ -8,7 +8,7 @@ const PILLARS = [
   {
     emoji: "🤖",
     title: "Plane mit KI statt mit zehn verschiedenen Listen.",
-    body: "Beantworte ein paar Fragen zu deiner Feier – Octivo erstellt daraus einen individuellen Plan mit Empfehlungen, Zeitplan und Einkaufsliste.",
+    body: "Beantworte ein paar Fragen zu deiner Feier – Party Pilot erstellt daraus einen individuellen Plan mit Empfehlungen, Zeitplan und Einkaufsliste.",
   },
   {
     emoji: "🙋",
@@ -48,7 +48,7 @@ export default function LandingPage() {
         <section className="mx-auto flex max-w-4xl flex-col items-center px-6 pb-20 pt-12 text-center">
           <OctivoAssistantAvatar size="xl" className="mb-6" />
           <span className="mb-6 inline-flex items-center gap-2 rounded-full bg-octivo-100 px-4 py-1.5 text-sm font-medium text-octivo-700">
-            Plan smart with Octivo.
+            Plan smart with Party Pilot.
           </span>
           <h1 className="font-display text-4xl font-semibold leading-tight text-ink sm:text-5xl">
             Deine Feier. Dein Plan.
@@ -56,7 +56,7 @@ export default function LandingPage() {
             Alles an einem Ort.
           </h1>
           <p className="mt-6 max-w-2xl text-lg text-ink/70">
-            Octivo hilft dir, Geburtstage, Taufen und private Feiern einfach zu planen – mit
+            Party Pilot hilft dir, Geburtstage, Taufen und private Feiern einfach zu planen – mit
             intelligenter Unterstützung und einem eigenen Bereich für deine Gäste.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -70,7 +70,7 @@ export default function LandingPage() {
             </Link>
           </div>
           <p className="mt-4 text-sm text-ink/50">
-            Sag uns, was du feiern möchtest – Octivo hilft dir beim Rest.
+            Sag uns, was du feiern möchtest – Party Pilot hilft dir beim Rest.
           </p>
         </section>
 
@@ -140,7 +140,7 @@ export default function LandingPage() {
       </main>
 
       <footer className="border-t border-black/5 py-8 text-center text-sm text-ink/40">
-        © {new Date().getFullYear()} Octivo – dein KI-Planer für private Feiern.
+        © {new Date().getFullYear()} Party Pilot – dein KI-Planer für private Feiern.
       </footer>
     </div>
   );
