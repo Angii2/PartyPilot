@@ -1,4 +1,4 @@
-import type { PlacesProvider, PlacesSearchParams, PlacesSearchResult } from "../types";
+import type { PlaceDetailsResult, PlacesProvider, PlacesSearchParams, PlacesSearchResult } from "../types";
 
 /**
  * No API key configured. Per spec §38 ("Baue keine Fake-Integrationen ...
@@ -15,7 +15,11 @@ export class MockPlacesProvider implements PlacesProvider {
       configured: false,
       results: [],
       message:
-        "Die lokale Suche ist noch nicht verbunden. Sobald ein GOOGLE_MAPS_API_KEY hinterlegt ist, erscheinen hier echte Anbieter in deiner Nähe - Party Pilot erfindet keine Anbieter.",
+        "Die Dienstleister-Suche ist noch nicht verbunden. Sobald in Vercel PLACES_PROVIDER=google und ein GOOGLE_MAPS_API_KEY hinterlegt sind, erscheinen hier echte Anbieter mit Öffnungszeiten und Bewertungen – Party Pilot erfindet keine Anbieter.",
     };
+  }
+
+  async reviews(_placeId: string): Promise<PlaceDetailsResult> {
+    return { reviews: [], message: "Bewertungen gibt es, sobald die Google-Suche verbunden ist." };
   }
 }

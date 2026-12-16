@@ -4,11 +4,13 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
-import { BOTTOM_NAV_ITEMS, MORE_NAV_ITEMS } from "./nav-items";
+import { bottomNavFor } from "./nav-items";
+import type { EventType } from "@/types/database";
 import { cn } from "@/lib/utils";
 
-export function BottomNav({ eventId }: { eventId: string }) {
+export function BottomNav({ eventId, eventType }: { eventId: string; eventType?: EventType | null }) {
   const pathname = usePathname();
+  const { main: BOTTOM_NAV_ITEMS, more: MORE_NAV_ITEMS } = bottomNavFor(eventType);
   const [moreOpen, setMoreOpen] = useState(false);
 
   return (

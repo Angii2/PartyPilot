@@ -25,15 +25,31 @@ export async function updateEventDetailsAction(eventId: string, formData: FormDa
 
 export async function updateEventSettingsAction(eventId: string, formData: FormData) {
   const supabase = await createClient();
-  await supabase
-    .from("event_settings")
-    .update({
-      guest_can_upload_photos: formData.get("guest_can_upload_photos") === "on",
-      guest_can_suggest_songs: formData.get("guest_can_suggest_songs") === "on",
-      guest_can_see_task_list: formData.get("guest_can_see_task_list") === "on",
-      guest_can_see_wishlist: formData.get("guest_can_see_wishlist") === "on",
-    })
-    .eq("event_id", eventId);
+  // Only the switches shown for this occasion are sent; the others stay as they are.
+  type Toggle =
+    | "guest_can_upload_photos"
+    | "guest_can_suggest_songs"
+    | "guest_can_see_task_list"
+    | "guest_can_see_wishlist"
+    | "guest_can_add_contributions"
+    | "ask_meal_choice"
+    | "ask_kids_pickup";
+  const allowed = new Set<string>([
+    "guest_can_upload_photos",
+    "guest_can_suggest_songs",
+    "guest_can_see_task_list",
+    "guest_can_see_wishlist",
+    "guest_can_add_contributions",
+    "ask_meal_choice",
+    "ask_kids_pickup",
+  ]);
+  const update: Partial<Record<Toggle, boolean>> = {};
+  for (const field of formData.getAll("_fields")) {
+    const name = String(field);
+    if (allowed.has(name)) update[name as Toggle] = formData.get(name) === "on";
+  }
+  if (Object.keys(update).length === 0) return;
+  await supabase.from("event_settings").update(update).eq("event_id", eventId);
 
   revalidatePath(`/dashboard/${eventId}/settings`);
 }

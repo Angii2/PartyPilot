@@ -116,6 +116,9 @@ export interface RsvpResponseRow {
   food_preference: string | null;
   allergies: string | null;
   message: string | null;
+  meal_choice: string | null;
+  pickup_info: string | null;
+  emergency_contact: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -216,6 +219,57 @@ export interface EventSettingsRow {
   guest_can_see_task_list: boolean;
   guest_can_see_wishlist: boolean;
   wishlist_surprise_mode: boolean;
+  gift_note: string | null;
+  dresscode: string | null;
+  accommodation_note: string | null;
+  arrival_note: string | null;
+  unplugged_ceremony: boolean;
+  show_schedule: boolean;
+  ask_meal_choice: boolean;
+  ask_kids_pickup: boolean;
+  guest_can_add_contributions: boolean;
+  updated_at: string;
+}
+
+export interface EventScheduleRow {
+  id: string;
+  event_id: string;
+  time_label: string;
+  title: string;
+  description: string | null;
+  sort_order: number;
+  created_at: string;
+}
+
+export type ContributionKind = "rede" | "spiel" | "musik" | "video" | "ueberraschung" | "sonstiges";
+
+export interface ProgramContributionRow {
+  id: string;
+  event_id: string;
+  guest_id: string | null;
+  kind: ContributionKind;
+  description: string;
+  duration_minutes: number | null;
+  created_at: string;
+}
+
+export type VendorStatus = "gemerkt" | "angefragt" | "angebot" | "gebucht" | "abgesagt";
+
+export interface VendorShortlistRow {
+  id: string;
+  event_id: string;
+  category: string;
+  place_id: string | null;
+  name: string;
+  address: string | null;
+  phone: string | null;
+  website: string | null;
+  maps_url: string | null;
+  rating: number | null;
+  rating_count: number | null;
+  status: VendorStatus;
+  note: string | null;
+  created_at: string;
   updated_at: string;
 }
 
@@ -279,6 +333,9 @@ export type Database = {
       photos: Table<PhotoRow, Partial<PhotoRow> & { event_id: string; storage_path: string }, Partial<PhotoRow>>;
       ai_recommendations: Table<AiRecommendationRow, Partial<AiRecommendationRow> & { event_id: string; category: RecommendationCategory; title: string; body: string }, Partial<AiRecommendationRow>>;
       event_settings: Table<EventSettingsRow, Partial<EventSettingsRow> & { event_id: string }, Partial<EventSettingsRow>>;
+      event_schedule: Table<EventScheduleRow, Partial<EventScheduleRow> & { event_id: string; time_label: string; title: string }, Partial<EventScheduleRow>>;
+      program_contributions: Table<ProgramContributionRow, Partial<ProgramContributionRow> & { event_id: string; kind: ContributionKind; description: string }, Partial<ProgramContributionRow>>;
+      vendor_shortlist: Table<VendorShortlistRow, Partial<VendorShortlistRow> & { event_id: string; category: string; name: string }, Partial<VendorShortlistRow>>;
       wishlist_items: Table<WishlistItemRow, Partial<WishlistItemRow> & { event_id: string; title: string }, Partial<WishlistItemRow>>;
       wishlist_reservations: Table<WishlistReservationRow, Partial<WishlistReservationRow> & { item_id: string; event_id: string; guest_id: string }, Partial<WishlistReservationRow>>;
     };

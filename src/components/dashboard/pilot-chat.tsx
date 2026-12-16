@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { ExternalLink, Globe, Send, X } from "lucide-react";
 import { Okti } from "@/components/brand/okti";
 import { cn } from "@/lib/utils";
-import { OKTI_NAME, looksLikeWebQuestion } from "@/lib/ai/pilot";
+import { OKTI_NAME } from "@/lib/ai/pilot";
 import type { ChatMessage, PilotChatAnswer, PilotSource } from "@/lib/ai/types";
 import { askPilotAction } from "@/app/dashboard/[eventId]/chat-actions";
 
@@ -15,7 +15,7 @@ interface UiMessage extends ChatMessage {
 
 const GREETING: UiMessage = {
   role: "assistant",
-  content: `Hallo, ich bin ${OKTI_NAME}! Frag mich nach dem Stand deiner Feier – Zusagen, Aufgaben, Budget, Allergien – oder lass mich im Web nachsehen, z. B. nach Öffnungszeiten.`,
+  content: `Hallo, ich bin ${OKTI_NAME}! Frag mich nach dem Stand deiner Feier – Zusagen, Aufgaben, Budget, Allergien, Ablauf oder gemerkte Dienstleister.`,
 };
 
 const QUICK_PROMPTS = [
@@ -23,7 +23,7 @@ const QUICK_PROMPTS = [
   "Welche Aufgaben sind offen?",
   "Wie steht das Budget?",
   "Gibt es Allergien?",
-  "Öffnungszeiten einer Konditorei in der Nähe?",
+  "Welche Dienstleister sind gebucht?",
 ];
 
 function storageKey(eventId: string) {
@@ -84,7 +84,6 @@ export function PilotChat({
     const history: ChatMessage[] = messages.filter((m) => m !== GREETING).map(({ role, content }) => ({ role, content }));
     setMessages((prev) => [...prev, { role: "user", content: question }]);
     setInput("");
-    setPendingWeb(looksLikeWebQuestion(question));
     startTransition(async () => {
       try {
         const res = await (ask ? ask(question, history) : askPilotAction(eventId, question, history));
@@ -116,7 +115,7 @@ export function PilotChat({
         <div className="min-w-0 flex-1">
           <p className="font-display text-base font-semibold text-ink">{OKTI_NAME}</p>
           <p className="truncate text-xs text-ink/50">
-            {isPending ? (pendingWeb ? "sucht im Web …" : "schaut nach …") : "Dein Party-Oktopus · Status & Websuche"}
+            {isPending ? (pendingWeb ? "sucht im Web …" : "schaut nach …") : "Dein Party-Oktopus · kennt deine Feier"}
           </p>
         </div>
         {onClose && (

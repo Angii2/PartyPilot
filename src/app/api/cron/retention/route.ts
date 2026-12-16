@@ -25,7 +25,7 @@ export async function GET(request: Request) {
   const { data: pastEvents } = await supabase.from("events").select("id").lt("date", sensitiveCutoff);
   const pastIds = (pastEvents ?? []).map((e) => e.id);
   if (pastIds.length > 0) {
-    await supabase.from("rsvp_responses").update({ allergies: null, food_preference: null, message: null }).in("event_id", pastIds);
+    await supabase.from("rsvp_responses").update({ allergies: null, food_preference: null, message: null, pickup_info: null, emergency_contact: null }).in("event_id", pastIds);
     await supabase.from("guests").update({ email: null, phone: null }).in("event_id", pastIds);
     const { data: guestRows } = await supabase.from("guests").select("id").in("event_id", pastIds);
     const guestIds = (guestRows ?? []).map((g) => g.id);

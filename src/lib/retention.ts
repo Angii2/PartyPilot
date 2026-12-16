@@ -1,7 +1,8 @@
 /**
  * Automatic deletion (Art. 5 (1) e DSGVO - storage limitation).
  *
- * - Sensitive guest details (allergies, food wishes, messages, e-mail and
+ * - Sensitive guest details (allergies, food wishes, messages, pick-up and
+ *   emergency contacts, e-mail and
  *   phone numbers, guest links) are removed `sensitiveDays` after the party.
  * - The whole event incl. photos is deleted `eventDays` after the party.
  *

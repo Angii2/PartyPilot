@@ -1,5 +1,8 @@
 "use client";
 
+import { offers, type ModuleKey } from "@/lib/events/occasions";
+import type { EventType } from "@/types/database";
+
 import { useTransition } from "react";
 import { Save, Check, Trash2 } from "lucide-react";
 import { useState } from "react";
@@ -8,6 +11,29 @@ import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import type { EventRow, EventSettingsRow } from "@/types/database";
 import { deleteEventAction, updateEventDetailsAction, updateEventSettingsAction } from "./actions";
+
+type ToggleName =
+  | "guest_can_suggest_songs"
+  | "guest_can_see_task_list"
+  | "guest_can_upload_photos"
+  | "guest_can_see_wishlist"
+  | "guest_can_add_contributions"
+  | "ask_meal_choice"
+  | "ask_kids_pickup";
+
+/** Only the switches that make sense for this occasion. */
+function guestToggles(type: EventType): { name: ToggleName; label: string }[] {
+  const all: { name: ToggleName; label: string; module: ModuleKey }[] = [
+    { name: "guest_can_suggest_songs", label: "Gäste können Songwünsche schicken", module: "songs" },
+    { name: "guest_can_see_task_list", label: "Gäste sehen offene Aufgaben und können etwas mitbringen", module: "guestTasks" },
+    { name: "guest_can_upload_photos", label: "Gäste können Fotos hochladen", module: "photos" },
+    { name: "guest_can_see_wishlist", label: "Gäste sehen die Wunschliste und können Geschenke reservieren", module: "wishlist" },
+    { name: "guest_can_add_contributions", label: "Gäste können Reden, Spiele oder Überraschungen anmelden", module: "contributions" },
+    { name: "ask_meal_choice", label: "Bei der Zusage nach der Menüwahl fragen", module: "mealChoice" },
+    { name: "ask_kids_pickup", label: "Eltern geben Abholzeit und Notfallnummer an", module: "kidsPickup" },
+  ];
+  return all.filter((t) => offers(type, t.module));
+}
 
 export function SettingsView({
   eventId,
@@ -96,42 +122,18 @@ export function SettingsView({
             })
           }
         >
-          <label className="flex items-center gap-2 text-sm text-ink/70">
-            <input
-              type="checkbox"
-              name="guest_can_suggest_songs"
-              defaultChecked={settings?.guest_can_suggest_songs ?? true}
-              className="h-4 w-4 rounded border-black/20"
-            />
-            Gäste können Songwünsche hinzufügen
-          </label>
-          <label className="flex items-center gap-2 text-sm text-ink/70">
-            <input
-              type="checkbox"
-              name="guest_can_see_task_list"
-              defaultChecked={settings?.guest_can_see_task_list ?? true}
-              className="h-4 w-4 rounded border-black/20"
-            />
-            Gäste sehen offene Aufgaben und können mithelfen
-          </label>
-          <label className="flex items-center gap-2 text-sm text-ink/70">
-            <input
-              type="checkbox"
-              name="guest_can_upload_photos"
-              defaultChecked={settings?.guest_can_upload_photos ?? true}
-              className="h-4 w-4 rounded border-black/20"
-            />
-            Gäste können Fotos hochladen
-          </label>
-          <label className="flex items-center gap-2 text-sm text-ink/70">
-            <input
-              type="checkbox"
-              name="guest_can_see_wishlist"
-              defaultChecked={settings?.guest_can_see_wishlist ?? true}
-              className="h-4 w-4 rounded border-black/20"
-            />
-            Gäste sehen die Wunschliste und können Geschenke reservieren
-          </label>
+          {guestToggles(event.event_type).map((t) => (
+            <label key={t.name} className="flex items-center gap-2 text-sm text-ink/70">
+              <input type="hidden" name="_fields" value={t.name} />
+              <input
+                type="checkbox"
+                name={t.name}
+                defaultChecked={Boolean(settings?.[t.name] ?? false)}
+                className="h-4 w-4 rounded border-black/20"
+              />
+              {t.label}
+            </label>
+          ))}
           <Button type="submit" variant="outline" disabled={isPending}>
             {saved === "settings" ? <Check className="h-4 w-4" /> : <Save className="h-4 w-4" />}
             {saved === "settings" ? "Gespeichert" : "Speichern"}

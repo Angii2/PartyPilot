@@ -3,20 +3,21 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LogOut } from "lucide-react";
-import { SIDEBAR_ITEMS } from "./nav-items";
+import { navItemsFor } from "./nav-items";
+import type { EventType } from "@/types/database";
 import { logoutAction } from "@/app/(auth)/actions";
 import { cn } from "@/lib/utils";
 import { OctivoLogo } from "@/components/brand/octivo-logo";
 import { LegalLinks } from "@/components/legal/legal-links";
 
-export function Sidebar({ eventId }: { eventId: string }) {
+export function Sidebar({ eventId, eventType }: { eventId: string; eventType?: EventType | null }) {
   const pathname = usePathname();
 
   return (
     <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col overflow-y-auto border-r border-black/5 bg-white px-4 py-6 lg:flex xl:w-64 xl:px-5">
       <OctivoLogo href="/plan" size="md" className="mb-8 px-2" />
       <nav className="flex-1 space-y-1" aria-label="Bereiche der Feier">
-        {SIDEBAR_ITEMS.map((item) => {
+        {navItemsFor(eventType).map((item) => {
           const href = item.href(eventId);
           const active = item.matchExact ? pathname === href : pathname.startsWith(href);
           const Icon = item.icon;

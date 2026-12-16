@@ -42,14 +42,44 @@ schwebender Button „Frag Okti“ auf allen anderen Dashboard-Seiten (am Handy
   „Wie steht das Budget?“, „Gibt es Allergien?“): Vor jeder Antwort lädt
   `getEventStatusSnapshot` (`src/lib/data/eventStatus.ts`) Gäste, Aufgaben,
   Budget, Essen und Musik frisch mit der Session des Gastgebers (RLS).
-- **Web-Fragen** (Öffnungszeiten, Adressen, Telefonnummern, Wetter …): Mit
-  `AI_PROVIDER=anthropic` bekommt Claude das Web-Search-Tool
-  (`web_search_20250305`, max. 3 Suchen pro Frage, Standort Österreich). Die
-  zitierten Seiten erscheinen als klickbare Quellen unter der Antwort.
+- **Nur App-Daten:** Okti antwortet aus den Daten der Feier (inkl. Ablauf,
+  Menüwahl, Geschenk-Hinweis und Dienstleister-Merkliste) und weiß, welcher
+  Anlass es ist. Fragt man nach Öffnungszeiten o. Ä., verweist er ohne
+  API-Aufruf auf „Dienstleister“ – es fallen keine Suchkosten an.
+- **Websuche (optional):** Nur mit `PILOT_WEB_SEARCH=on` und
+  `AI_PROVIDER=anthropic` bekommt Claude das Web-Search-Tool (max. 3 Suchen
+  pro Frage, Standort Österreich). Jede Suche kostet extra.
 - **Ohne API-Key** beantwortet der Mock-Provider Status-Fragen direkt aus
-  den Daten und erklärt bei Web-Fragen, dass die Websuche nicht verbunden ist.
+  den Daten.
 - Die Regeln dafür liegen als reine Funktionen in `src/lib/ai/pilot.ts` und
   sind in `tests/pilot.test.ts` getestet.
+
+## Anlässe – was wozu gehört
+
+`src/lib/events/occasions.ts` legt pro Anlass fest, welche Bereiche es gibt
+(„on“, „optional“, „off“). Daraus folgen Navigation, Kacheln, Gästeseite,
+Einstellungen, Startwerte einer neuen Feier, Okti und die
+Dienstleister-Kategorien. Kurz:
+
+| Anlass | Typisch | Gibt es nicht |
+| --- | --- | --- |
+| Kindergeburtstag | Wunschliste, Abholzeit + Notfallnummer, Mitbring-Liste optional | Menüwahl, Dresscode |
+| Geburtstag | Musik, Fotos, Geschenk-Hinweis, Wunschliste optional | Abholzeiten |
+| Hochzeit | Ablauf (Trauung, Agape, Essen …), Menüwahl, Geschenk-Hinweis, Dresscode, Übernachtung, Programmbeiträge (Reden, Spiele), Musik | Wunschliste |
+| Taufe | Ablauf Kirche → Gasthaus, Fotos, Menüwahl optional | Songwünsche, Programmbeiträge, Party-Dienstleister |
+| Party | Musik, Mitbring-Liste, Fotos | Wunschliste |
+
+## Dienstleister
+
+Unter „Dienstleister“ sucht der Gastgeber Anbieter je Anlass (Hochzeit:
+Location, Fotograf, DJ/Band, Floristik …; Taufe: Gasthaus, Konditorei,
+Fotograf; Kindergeburtstag: Konditorei, Indoor-Spielplatz, Zauberer …).
+Ergebnisse kommen aus der Google Places API (New) mit Bewertung,
+„jetzt geöffnet“, Öffnungszeiten, Telefon und Website; Bewertungstexte werden
+erst auf Knopfdruck geladen. Gemerkte Anbieter landen in einer Merkliste mit
+Status (gemerkt → angefragt → Angebot → gebucht) und Notiz, dazu eine
+kopierbare Anfrage-Vorlage. Ohne Google-Key erscheinen keine erfundenen
+Anbieter.
 
 ## Demo-Modus
 
@@ -58,7 +88,8 @@ Datenbank: Übersicht mit Okti, Wunschliste für Gastgeber, Assistent und die
 Gästeseite in allen sechs Looks (Story, Countdown, Zusage, Reservieren).
 Nichts wird gespeichert. Standardmäßig überall an außer in der
 Vercel-Production; mit `DEMO_MODE=on|off` erzwingbar. Okti nutzt in der Demo
-den eingestellten KI-Provider (mit `ANTHROPIC_API_KEY` inkl. Websuche).
+den eingestellten KI-Provider. Neu: `/demo/ablauf` und `/demo/dienstleister`
+mit Umschalter für jeden Anlass (Beispiel-Anbieter, klar gekennzeichnet).
 
 ## Datenschutz (DSGVO)
 

@@ -135,9 +135,40 @@ describe("MockAiProvider.chatWithPilot", () => {
     expect(res.answer).toContain("2 zugesagt");
   });
 
-  it("explains that web search needs the real provider", async () => {
+  it("points web questions to the vendor search", async () => {
     const res = await new MockAiProvider().chatWithPilot(ctx, snapshot(), "Öffnungszeiten vom Spielplatz?", []);
-    expect(res.answer).toContain("Websuche");
+    expect(res.answer).toContain("Dienstleister");
     expect(res.sources).toEqual([]);
+  });
+});
+
+describe("Okti per occasion", () => {
+  it("explains the gift note instead of a wishlist at a wedding", async () => {
+    const { answerStatusQuestionLocally } = await import("@/lib/ai/pilot");
+    const s = { ...snapshot(), occasion: "hochzeit" as const, giftNote: "Beitrag zur Hochzeitsreise" };
+    expect(answerStatusQuestionLocally(s, "Welche Geschenke sind noch offen?")).toContain("Hochzeitsreise");
+  });
+
+  it("reports booked vendors, also when asked about the Gasthaus", async () => {
+    const { answerStatusQuestionLocally } = await import("@/lib/ai/pilot");
+    const s = {
+      ...snapshot(),
+      occasion: "taufe" as const,
+      vendors: [{ name: "Gasthaus Linde", category: "restaurant", status: "gebucht" }],
+    };
+    expect(answerStatusQuestionLocally(s, "Haben wir schon ein Gasthaus?")).toContain("Gasthaus Linde");
+  });
+
+  it("points to the vendor search instead of searching the web", async () => {
+    const { NO_WEB_ANSWER } = await import("@/lib/ai/pilot");
+    const { MockAiProvider } = await import("@/lib/ai/providers/mockProvider");
+    const res = await new MockAiProvider().chatWithPilot(
+      { eventType: "taufe", answers: {} } as never,
+      snapshot(),
+      "Wann hat die Konditorei offen?",
+      []
+    );
+    expect(res.answer).toBe(NO_WEB_ANSWER);
+    expect(res.usedWebSearch).toBe(false);
   });
 });

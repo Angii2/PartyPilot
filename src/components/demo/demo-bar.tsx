@@ -15,6 +15,8 @@ export function DemoBar() {
         <nav aria-label="Demo-Bereiche" className="flex w-full gap-1.5 overflow-x-auto pb-0.5 sm:ml-auto sm:w-auto">
           <DemoLink href="/demo">Übersicht</DemoLink>
           <DemoLink href="/demo/wunschliste">Wunschliste</DemoLink>
+          <DemoLink href="/demo/ablauf">Ablauf</DemoLink>
+          <DemoLink href="/demo/dienstleister">Dienstleister</DemoLink>
           <DemoLink href="/demo/plan">Neue Feier</DemoLink>
           <span className="shrink-0 self-center px-1 text-ink/40">Gästeseite:</span>
           {DEMO_TYPES.map((t) => (

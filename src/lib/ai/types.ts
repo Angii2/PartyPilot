@@ -74,6 +74,12 @@ export interface EventStatusSnapshot {
   food: { allergies: string[]; preferences: string[] };
   music: { total: number; top: { title: string; artist: string | null; status: MusicStatus }[] };
   wishlist: { total: number; taken: number; openTitles: string[] };
+  /** Occasion, so Okti does not talk about a wishlist at a wedding or songs at a christening */
+  occasion?: EventType;
+  schedule?: { time: string; title: string }[];
+  giftNote?: string | null;
+  meals?: Record<string, number>;
+  vendors?: { name: string; category: string; status: string }[];
 }
 
 export interface PilotSource {

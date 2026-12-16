@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Datenschutz – Party Pilot" };
 
 export default function DatenschutzPage() {
   const aiOn = process.env.AI_PROVIDER === "anthropic";
-  const webSearchOn = aiOn && process.env.PILOT_WEB_SEARCH !== "off";
+  const webSearchOn = aiOn && process.env.PILOT_WEB_SEARCH === "on";
   const mapsOn = process.env.PLACES_PROVIDER === "google";
 
   return (
@@ -32,8 +32,10 @@ export default function DatenschutzPage() {
           <strong>Gästedaten, die der Gastgeber einträgt:</strong> Namen und – falls angegeben – E-Mail-Adresse und Telefonnummer.
         </li>
         <li>
-          <strong>Angaben der Gäste über ihren persönlichen Link:</strong> Zu- oder Absage, Begleitperson, Essenswünsche, Nachricht an
-          den Gastgeber, Songwünsche, Reservierungen auf der Wunschliste, freiwillig übernommene Aufgaben und hochgeladene Fotos.
+          <strong>Angaben der Gäste über ihren persönlichen Link:</strong> Zu- oder Absage, Begleitperson, Essenswünsche bzw.
+          Menüwahl, Nachricht an den Gastgeber, Songwünsche, Reservierungen auf der Wunschliste, angemeldete Programmpunkte (z. B. eine
+          Rede), freiwillig übernommene Aufgaben und hochgeladene Fotos. Bei Kindergeburtstagen auf Wunsch des Gastgebers außerdem, wer
+          das Kind abholt, und eine Notfallnummer.
         </li>
         <li>
           <strong>Allergien und Unverträglichkeiten:</strong> Das sind Gesundheitsdaten. Wir speichern sie nur, wenn der Gast
@@ -57,7 +59,7 @@ export default function DatenschutzPage() {
       <ul>
         <li>
           {RETENTION.sensitiveDays} Tage nach dem Datum der Feier löschen wir automatisch Allergien, Essenswünsche, Nachrichten,
-          E-Mail-Adressen und Telefonnummern der Gäste sowie alle Gäste-Links.
+          Abholinfos und Notfallnummern, E-Mail-Adressen und Telefonnummern der Gäste sowie alle Gäste-Links.
         </li>
         <li>{RETENTION.eventDays} Tage nach der Feier löschen wir die gesamte Feier inklusive Fotos.</li>
         <li>Gastgeber können eine Feier jederzeit früher in den Einstellungen löschen.</li>
@@ -75,7 +77,7 @@ export default function DatenschutzPage() {
         {aiOn && (
           <li>
             <strong>Anthropic</strong> (KI-Planung und Chatbot Okti): Angaben zur Feier und der aktuelle Stand (z. B. Anzahl und Namen
-            der Gäste, Aufgaben, Budget) werden für die Antwort an Anthropic übermittelt.
+            der Gäste, Aufgaben, Budget) werden für die Antwort an Anthropic übermittelt.{!webSearchOn && " Okti antwortet nur aus den Daten in der App."}
             {webSearchOn &&
               " Fragt man Okti nach Informationen aus dem Internet, wird dazu eine Suchanfrage gestellt; Gästedaten sind darin nicht enthalten."}
           </li>

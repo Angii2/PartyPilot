@@ -52,6 +52,15 @@ export default function DemoOverviewPage() {
                 Die <Link href="/demo/gast/kindergeburtstag" className="text-coral-600 underline">Gästeseite</Link> in allen Looks öffnen: Story, Countdown, Zusage, Geschenk reservieren.
               </li>
               <li>
+                Die <Link href="/demo/gast/hochzeit" className="text-coral-600 underline">Hochzeit</Link> mit der{" "}
+                <Link href="/demo/gast/taufe" className="text-coral-600 underline">Taufe</Link> vergleichen: Jeder Anlass zeigt nur, was dazu passt
+                (Ablauf, Menüwahl, Geschenk-Hinweis statt Wunschliste, keine Songwünsche bei der Taufe).
+              </li>
+              <li>
+                <Link href="/demo/dienstleister" className="text-coral-600 underline">Dienstleister</Link> je Anlass suchen, merken und als
+                „angefragt“ oder „gebucht“ markieren.
+              </li>
+              <li>
                 Den <Link href="/demo/plan" className="text-coral-600 underline">Assistenten</Link> für eine neue Feier durchklicken.
               </li>
             </ol>

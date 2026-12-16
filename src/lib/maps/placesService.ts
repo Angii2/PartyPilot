@@ -18,4 +18,7 @@ export const PlacesService = {
   search(params: PlacesSearchParams) {
     return getProvider().search(params);
   },
+  reviews(placeId: string) {
+    return getProvider().reviews(placeId);
+  },
 };

@@ -1,5 +1,7 @@
 import type { EventStatusSnapshot, EventContext } from "@/lib/ai/types";
 import type { EventType, WishlistItemRow, WishlistReservationRow } from "@/types/database";
+import { getOccasion, offers, VENDOR_LABELS, type VendorCategory } from "@/lib/events/occasions";
+import type { PlaceResult, PlaceReview } from "@/lib/maps/types";
 
 /**
  * Sample data for the demo mode (/demo). Nothing here touches the database,
@@ -128,3 +130,52 @@ export function demoContext(): EventContext {
     answers: { motto: e.motto, child_age: 7 },
   };
 }
+
+/** Guest info as a host would fill it in, per occasion. */
+export function demoGuestInfo(type: EventType) {
+  const occasion = getOccasion(type);
+  const info = {
+    gift_note: offers(type, "giftNote") && occasion.giftNoteExample ? occasion.giftNoteExample : null,
+    dresscode: type === "hochzeit" ? "Festlich, Tracht willkommen – bitte kein Weiß." : type === "erwachsenengeburtstag" ? "80er-Jahre-Outfit erwünscht!" : null,
+    accommodation_note:
+      type === "hochzeit" ? "Im Landhotel Wiesenhof ist bis 1. Mai ein Zimmerkontingent unter „Hochzeit Anna & Marco“ reserviert." : null,
+    arrival_note:
+      type === "hochzeit"
+        ? "Parkplätze direkt am Gut. Um 1:00 fährt ein Shuttle zurück nach Wien."
+        : type === "taufe"
+          ? "Nach der Taufe gehen wir gemeinsam ins Gasthaus Zum Lindenbaum – 5 Minuten zu Fuß."
+          : null,
+    unplugged_ceremony: type === "hochzeit",
+  };
+  const schedule = offers(type, "schedule")
+    ? occasion.scheduleTemplate.map((x, i) => ({ id: `s${i}`, time_label: x.time, title: x.title, description: null }))
+    : [];
+  return { info, schedule };
+}
+
+/**
+ * Example vendors for the demo only. Fictional names, clearly labelled as
+ * examples in the UI - the real app only ever shows results from Google.
+ */
+export function demoVendorResults(category: VendorCategory): PlaceResult[] {
+  const label = VENDOR_LABELS[category];
+  const hours = [
+    "Montag: Geschlossen",
+    "Dienstag: 09:00–18:00",
+    "Mittwoch: 09:00–18:00",
+    "Donnerstag: 09:00–18:00",
+    "Freitag: 09:00–20:00",
+    "Samstag: 09:00–14:00",
+    "Sonntag: Geschlossen",
+  ];
+  return [
+    { id: `demo-${category}-1`, name: `Beispiel: ${label} Sonnenschein`, address: "Musterstraße 1, 1010 Wien", rating: 4.8, userRatingsCount: 213, openNow: true, openingHours: hours },
+    { id: `demo-${category}-2`, name: `Beispiel: ${label} am Markt`, address: "Marktplatz 7, 1070 Wien", rating: 4.5, userRatingsCount: 87, openNow: false, openingHours: hours },
+    { id: `demo-${category}-3`, name: `Beispiel: ${label} Lindenhof`, address: "Lindengasse 12, 2340 Mödling", rating: 4.2, userRatingsCount: 41, openNow: true, openingHours: hours },
+  ];
+}
+
+export const DEMO_REVIEWS: PlaceReview[] = [
+  { author: "Beispiel-Bewertung", rating: 5, relativeTime: "vor 2 Wochen", text: "Super freundlich und flexibel, alles hat perfekt geklappt." },
+  { author: "Beispiel-Bewertung", rating: 4, relativeTime: "vor 3 Monaten", text: "Sehr gute Qualität, Rückmeldung hat ein paar Tage gedauert." },
+];

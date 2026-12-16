@@ -1,4 +1,15 @@
-import { Users, ListChecks, Wallet, UtensilsCrossed, Music2, CheckCircle2, Circle, Gift } from "lucide-react";
+import {
+  Users,
+  ListChecks,
+  Wallet,
+  UtensilsCrossed,
+  Music2,
+  CheckCircle2,
+  Circle,
+  Gift,
+  CalendarClock,
+} from "lucide-react";
+import { offers } from "@/lib/events/occasions";
 import { createClient } from "@/lib/supabase/server";
 import { getEventForHost } from "@/lib/data/events";
 import { getDashboardOverview } from "@/lib/data/overview";
@@ -22,7 +33,13 @@ export default async function DashboardOverviewPage({
   const overview = await getDashboardOverview(eventId);
 
   const supabase = await createClient();
-  const [{ data: recommendations }, { count: recommendationCount }, { data: openTasks }] = await Promise.all([
+  const [
+    { data: recommendations },
+    { count: recommendationCount },
+    { data: openTasks },
+    { count: scheduleCount },
+    { count: contributionCount },
+  ] = await Promise.all([
     supabase
       .from("ai_recommendations")
       .select("*")
@@ -40,7 +57,16 @@ export default async function DashboardOverviewPage({
       .neq("status", "erledigt")
       .order("deadline", { ascending: true, nullsFirst: false })
       .limit(5),
+    supabase
+      .from("event_schedule")
+      .select("id", { count: "exact", head: true })
+      .eq("event_id", eventId),
+    supabase
+      .from("program_contributions")
+      .select("id", { count: "exact", head: true })
+      .eq("event_id", eventId),
   ]);
+  const type = event.event_type;
 
   const tip = computeOctivoTip(overview, recommendationCount ?? 0);
   const tipLink = octivoTipLink(eventId, tip.action);
@@ -48,7 +74,11 @@ export default async function DashboardOverviewPage({
   return (
     <div>
       <EventHeader event={event} />
-      <OctivoTip message={tip.message} href={tipLink.href} linkLabel={tipLink.label} />
+      <OctivoTip
+        message={tip.message}
+        href={tipLink.href}
+        linkLabel={tipLink.label}
+      />
 
       <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <StatCard
@@ -76,11 +106,20 @@ export default async function DashboardOverviewPage({
           icon={Wallet}
           href={`/dashboard/${eventId}/budget`}
           rows={[
-            { label: "geplant", value: formatCurrency(overview.budget.planned) },
-            { label: "ausgegeben", value: formatCurrency(overview.budget.actual) },
+            {
+              label: "geplant",
+              value: formatCurrency(overview.budget.planned),
+            },
+            {
+              label: "ausgegeben",
+              value: formatCurrency(overview.budget.actual),
+            },
             {
               label: "verfügbar",
-              value: overview.budget.available != null ? formatCurrency(overview.budget.available) : "–",
+              value:
+                overview.budget.available != null
+                  ? formatCurrency(overview.budget.available)
+                  : "–",
             },
           ]}
         />
@@ -90,25 +129,53 @@ export default async function DashboardOverviewPage({
           href={`/dashboard/${eventId}/food`}
           rows={[
             { label: "Gäste", value: overview.food.guestCount },
-            { label: "Ernährungswünsche", value: overview.food.preferenceCount },
+            {
+              label: "Ernährungswünsche",
+              value: overview.food.preferenceCount,
+            },
             { label: "Allergien", value: overview.food.allergyCount },
           ]}
         />
-        <StatCard
-          title="Wunschliste"
-          icon={Gift}
-          href={`/dashboard/${eventId}/wishlist`}
-          rows={[
-            { label: "vergeben", value: overview.wishlist.taken },
-            { label: "offen", value: overview.wishlist.open },
-          ]}
-        />
-        <StatCard
-          title="Musik"
-          icon={Music2}
-          href={`/dashboard/${eventId}/music`}
-          rows={[{ label: "Songwünsche", value: overview.music.total }]}
-        />
+        {offers(type, "schedule") &&
+          (type === "hochzeit" ||
+            type === "taufe" ||
+            !offers(type, "songs")) && (
+            <StatCard
+              title="Ablauf & Infos"
+              icon={CalendarClock}
+              href={`/dashboard/${eventId}/info`}
+              rows={[
+                { label: "Programmpunkte", value: scheduleCount ?? 0 },
+                ...(offers(type, "contributions")
+                  ? [
+                      {
+                        label: "Beiträge von Gästen",
+                        value: contributionCount ?? 0,
+                      },
+                    ]
+                  : []),
+              ]}
+            />
+          )}
+        {offers(type, "wishlist") && (
+          <StatCard
+            title="Wunschliste"
+            icon={Gift}
+            href={`/dashboard/${eventId}/wishlist`}
+            rows={[
+              { label: "vergeben", value: overview.wishlist.taken },
+              { label: "offen", value: overview.wishlist.open },
+            ]}
+          />
+        )}
+        {offers(type, "songs") && (
+          <StatCard
+            title="Musik"
+            icon={Music2}
+            href={`/dashboard/${eventId}/music`}
+            rows={[{ label: "Songwünsche", value: overview.music.total }]}
+          />
+        )}
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
@@ -120,7 +187,10 @@ export default async function DashboardOverviewPage({
             {openTasks && openTasks.length > 0 ? (
               <ul className="space-y-2">
                 {openTasks.map((task) => (
-                  <li key={task.id} className="flex items-center gap-2.5 text-sm">
+                  <li
+                    key={task.id}
+                    className="flex items-center gap-2.5 text-sm"
+                  >
                     {task.status === "in_bearbeitung" ? (
                       <Circle className="h-4 w-4 shrink-0 text-sunny-500" />
                     ) : (
@@ -132,7 +202,8 @@ export default async function DashboardOverviewPage({
               </ul>
             ) : (
               <p className="flex items-center gap-2 text-sm text-ink/50">
-                <CheckCircle2 className="h-4 w-4 text-mint-500" /> Alles erledigt – aktuell keine offenen Aufgaben.
+                <CheckCircle2 className="h-4 w-4 text-mint-500" /> Alles
+                erledigt – aktuell keine offenen Aufgaben.
               </p>
             )}
             <Link

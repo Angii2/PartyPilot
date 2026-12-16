@@ -8,8 +8,9 @@ import type {
   ShoppingListItem,
   TaskSuggestion,
 } from "../types";
-import type { EventStatusSnapshot, PilotChatAnswer } from "../types";
-import { answerStatusQuestionLocally, looksLikeWebQuestion } from "../pilot";
+import type { EventStatusSnapshot, PilotChatAnswer, PlanPhase } from "../types";
+import type { EventType } from "@/types/database";
+import { NO_WEB_ANSWER, answerStatusQuestionLocally, looksLikeWebQuestion } from "../pilot";
 
 /**
  * Deterministic, rule-based stand-in for a real LLM provider. It never
@@ -55,36 +56,60 @@ function occasionLabel(ctx: EventContext): string {
   }
 }
 
+/**
+ * Typical to-dos per occasion (Austria). Each occasion only gets what fits:
+ * no music at a christening, no wishlist at a wedding, pick-up times at a
+ * kids' party.
+ */
+const PLAN_PHASES: Record<EventType, PlanPhase[]> = {
+  kindergeburtstag: [
+    { label: "4 Wochen vorher", daysBeforeEvent: 28, tasks: ["Gästeliste mit dem Geburtstagskind machen", "Einladungen verschicken", "Wunschliste anlegen"] },
+    { label: "2 Wochen vorher", daysBeforeEvent: 14, tasks: ["Spiele und Programm überlegen", "Torte bestellen oder Backen planen", "Deko besorgen"] },
+    { label: "3 Tage vorher", daysBeforeEvent: 3, tasks: ["Allergien der Kinder prüfen", "Mitgebsel packen", "Einkaufen"] },
+    { label: "Am Tag selbst", daysBeforeEvent: 0, tasks: ["Deko aufbauen", "Abholzeiten im Blick behalten"] },
+  ],
+  erwachsenengeburtstag: [
+    { label: "6 Wochen vorher", daysBeforeEvent: 42, tasks: ["Location reservieren", "Gästeliste erstellen"] },
+    { label: "4 Wochen vorher", daysBeforeEvent: 28, tasks: ["Einladungen verschicken", "Catering oder Buffet planen"] },
+    { label: "2 Wochen vorher", daysBeforeEvent: 14, tasks: ["DJ oder Playlist organisieren", "Torte bestellen"] },
+    { label: "3 Tage vorher", daysBeforeEvent: 3, tasks: ["Getränke kaufen", "Deko besorgen"] },
+    { label: "Am Tag selbst", daysBeforeEvent: 0, tasks: ["Deko aufbauen", "Musik testen"] },
+  ],
+  hochzeit: [
+    { label: "12–10 Monate vorher", daysBeforeEvent: 330, tasks: ["Budget festlegen", "Location und Termin fixieren", "Gästeliste grob erstellen"] },
+    { label: "9–6 Monate vorher", daysBeforeEvent: 240, tasks: ["Fotograf buchen", "Band oder DJ buchen", "Trauredner bzw. Kirche anfragen", "Save-the-Date verschicken"] },
+    { label: "6–3 Monate vorher", daysBeforeEvent: 150, tasks: ["Trauung beim Standesamt anmelden", "Brautkleid und Anzug aussuchen", "Einladungen mit Menüwahl verschicken", "Zimmerkontingent reservieren"] },
+    { label: "3–1 Monate vorher", daysBeforeEvent: 60, tasks: ["Menü verkosten", "Hochzeitstorte bestellen", "Floristik festlegen", "Ringe bestellen"] },
+    { label: "Letzte Wochen", daysBeforeEvent: 14, tasks: ["Sitzplan erstellen", "Ablauf mit Trauzeugen und Location abstimmen", "Programmpunkte der Gäste sichten"] },
+    { label: "Am Tag selbst", daysBeforeEvent: 0, tasks: ["Ringe einpacken", "Ansprechperson für Dienstleister festlegen"] },
+  ],
+  taufe: [
+    { label: "6–8 Wochen vorher", daysBeforeEvent: 49, tasks: ["Taufe beim Pfarramt anmelden", "Paten fragen", "Termin für das Taufgespräch ausmachen"] },
+    { label: "4 Wochen vorher", daysBeforeEvent: 28, tasks: ["Einladungen verschicken", "Tisch im Gasthaus reservieren", "Taufkerze und Taufkleid besorgen"] },
+    { label: "2 Wochen vorher", daysBeforeEvent: 14, tasks: ["Tauftorte bestellen", "Fotograf anfragen (optional)", "Taufspruch aussuchen"] },
+    { label: "Am Tag selbst", daysBeforeEvent: 0, tasks: ["Taufkerze, Taufkleid und Stammbuch mitnehmen"] },
+    { label: "Danach", daysBeforeEvent: -14, tasks: ["Dankeskarten mit Fotos verschicken"] },
+  ],
+  party: [
+    { label: "3 Wochen vorher", daysBeforeEvent: 21, tasks: ["Einladungen verschicken", "Nachbarn informieren"] },
+    { label: "1 Woche vorher", daysBeforeEvent: 7, tasks: ["Mitbring-Liste verteilen", "Playlist erstellen", "Grill und Zelt klären"] },
+    { label: "2 Tage vorher", daysBeforeEvent: 2, tasks: ["Getränke und Eis besorgen"] },
+    { label: "Am Tag selbst", daysBeforeEvent: 0, tasks: ["Aufbauen", "Musik testen"] },
+  ],
+  sonstiges: [
+    { label: "4 Wochen vorher", daysBeforeEvent: 28, tasks: ["Gäste einladen", "Location bestätigen"] },
+    { label: "2 Wochen vorher", daysBeforeEvent: 14, tasks: ["Essen planen", "Ablauf festlegen"] },
+    { label: "3 Tage vorher", daysBeforeEvent: 3, tasks: ["Einkaufen"] },
+    { label: "Am Tag selbst", daysBeforeEvent: 0, tasks: ["Vorbereiten und aufbauen"] },
+  ],
+};
+
 export class MockAiProvider implements AiProvider {
   readonly name = "mock";
 
   async generateEventPlan(ctx: EventContext): Promise<EventPlan> {
     const recommendations = await this.generateRecommendations(ctx);
-    return {
-      phases: [
-        {
-          label: "4 Wochen vorher",
-          daysBeforeEvent: 28,
-          tasks: ["Gäste einladen", "Location bestätigen"],
-        },
-        {
-          label: "2 Wochen vorher",
-          daysBeforeEvent: 14,
-          tasks: ["Essen bestellen", "Deko kaufen", "Musik planen"],
-        },
-        {
-          label: "3 Tage vorher",
-          daysBeforeEvent: 3,
-          tasks: ["Getränke kaufen", "Kuchen organisieren"],
-        },
-        {
-          label: "Am Tag selbst",
-          daysBeforeEvent: 0,
-          tasks: ["Dekoration aufbauen", "Essen vorbereiten", "Musik vorbereiten"],
-        },
-      ],
-      recommendations,
-    };
+    return { phases: PLAN_PHASES[ctx.eventType] ?? PLAN_PHASES.sonstiges, recommendations };
   }
 
   async generateRecommendations(ctx: EventContext): Promise<RecommendationItem[]> {
@@ -125,13 +150,23 @@ export class MockAiProvider implements AiProvider {
       recs.push({
         category: "ablauf",
         title: "Tagesablauf mit Puffer",
-        body: `Für ${guests} Gäste lohnt sich ein Ablauf mit Sektempfang nach der Trauung, Zeit für Fotos und einem klaren Startpunkt für Essen und Reden.`,
+        body: `Für ${guests} Gäste lohnt sich ein Ablauf mit Agape nach der Trauung, Zeit für Fotos und einem klaren Startpunkt für Essen und Reden.`,
+      });
+      recs.push({
+        category: "sonstiges",
+        title: "Geschenk-Hinweis statt Wunschliste",
+        body: "Bei Hochzeiten sind Geldgeschenke oder ein Beitrag zur Hochzeitsreise üblich. Ein kurzer, freundlicher Hinweis auf der Gästeseite hilft deinen Gästen mehr als eine Wunschliste.",
       });
     } else if (ctx.eventType === "taufe") {
       recs.push({
         category: "ablauf",
         title: "Ablauf rund um die Zeremonie",
-        body: "Plane nach der Zeremonie ausreichend Zeit für Kaffee & Kuchen ein, bevor ein warmes Essen folgt – das gibt allen Gästen Zeit zum Ankommen.",
+        body: "Üblich ist nach der Taufe ein Mittagessen im Gasthaus mit der Familie und den Paten, danach Kaffee und Tauftorte. Reserviere früh einen Nebenraum – Musik oder Programm braucht es meist nicht.",
+      });
+      recs.push({
+        category: "ablauf",
+        title: "Rechtzeitig anmelden",
+        body: "Die Taufe am besten etwa sechs Wochen vorher beim Pfarramt anmelden; dort wird auch das Taufgespräch vereinbart.",
       });
     } else {
       recs.push({
@@ -174,6 +209,22 @@ export class MockAiProvider implements AiProvider {
       { category: "Getränke", name: "Softdrinks", quantity: `${Math.max(4, Math.round(guests * 0.4))} Flaschen` },
     ];
 
+    if (ctx.eventType === "hochzeit" || ctx.eventType === "taufe") {
+      // Food and drinks usually come from the venue or the Gasthaus.
+      return ctx.eventType === "hochzeit"
+        ? [
+            { category: "Papeterie", name: "Einladungen & Menükarten", quantity: `${guests} Stück` },
+            { category: "Papeterie", name: "Tischkarten", quantity: `${guests} Stück` },
+            { category: "Deko", name: "Gastgeschenke", quantity: `${guests} Stück` },
+          ]
+        : [
+            { category: "Taufe", name: "Taufkerze", quantity: "1" },
+            { category: "Taufe", name: "Taufkleid bzw. -outfit", quantity: "1" },
+            { category: "Papeterie", name: "Einladungen und Dankeskarten", quantity: `${guests} Stück` },
+            { category: "Deko", name: "Tischblumen für das Gasthaus", quantity: "2–3" },
+          ];
+    }
+
     if (ctx.eventType === "kindergeburtstag") {
       items.push(
         { category: "Essen", name: "Würstchen", quantity: `${Math.round(guests * 1.5)} Stück` },
@@ -197,41 +248,9 @@ export class MockAiProvider implements AiProvider {
   }
 
   async generateTaskList(ctx: EventContext): Promise<TaskSuggestion[]> {
-    const base: TaskSuggestion[] = [
-      { title: "Gästeliste erstellen", daysBeforeEvent: 35 },
-      { title: "Einladungen verschicken", daysBeforeEvent: 28 },
-      { title: "Location bestätigen", daysBeforeEvent: 28 },
-      { title: "Essen & Catering planen", daysBeforeEvent: 14 },
-      { title: "Deko besorgen", daysBeforeEvent: 14 },
-      { title: "Musik vorbereiten", daysBeforeEvent: 10 },
-      { title: "Getränke kaufen", daysBeforeEvent: 3 },
-      { title: "Kuchen bestellen bzw. backen", daysBeforeEvent: 3 },
-      { title: "Deko aufbauen", daysBeforeEvent: 0 },
-    ];
-
-    if (ctx.eventType === "kindergeburtstag") {
-      base.push({ title: "Spiele & Betreuung vorbereiten", daysBeforeEvent: 7 });
-      base.push({ title: "Mitgebsel packen", daysBeforeEvent: 3 });
-    }
-    if (ctx.eventType === "erwachsenengeburtstag" || ctx.eventType === "party") {
-      base.push({ title: "DJ / Playlist organisieren", daysBeforeEvent: 14 });
-    }
-    if (ctx.eventType === "taufe") {
-      base.push({ title: "Fotograf anfragen", daysBeforeEvent: 21 });
-    }
-    if (ctx.eventType === "hochzeit") {
-      base.push(
-        { title: "Location und Termin fixieren", daysBeforeEvent: 300 },
-        { title: "Fotograf und Musik buchen", daysBeforeEvent: 270 },
-        { title: "Save-the-Date verschicken", daysBeforeEvent: 240 },
-        { title: "Trauung beim Standesamt anmelden", daysBeforeEvent: 180 },
-        { title: "Menü verkosten und festlegen", daysBeforeEvent: 90 },
-        { title: "Sitzplan erstellen", daysBeforeEvent: 21 },
-        { title: "Ringe abholen", daysBeforeEvent: 14 }
-      );
-    }
-
-    return base;
+    return (PLAN_PHASES[ctx.eventType] ?? PLAN_PHASES.sonstiges).flatMap((phase) =>
+      phase.tasks.map((title) => ({ title, daysBeforeEvent: phase.daysBeforeEvent }))
+    );
   }
 
   async answerEventQuestion(ctx: EventContext, question: string, _history: ChatMessage[]): Promise<string> {
@@ -300,12 +319,7 @@ export class MockAiProvider implements AiProvider {
     const fromStatus = answerStatusQuestionLocally(status, question);
     if (fromStatus) return { answer: fromStatus, sources: [], usedWebSearch: false };
     if (looksLikeWebQuestion(question)) {
-      return {
-        answer:
-          "Dafür müsste ich im Internet nachsehen – die Websuche ist aber noch nicht verbunden. Sobald AI_PROVIDER=anthropic und ein ANTHROPIC_API_KEY hinterlegt sind, suche ich dir z. B. Öffnungszeiten oder Kontaktdaten heraus.",
-        sources: [],
-        usedWebSearch: false,
-      };
+      return { answer: NO_WEB_ANSWER, sources: [], usedWebSearch: false };
     }
     return { answer: await this.answerEventQuestion(ctx, question, history), sources: [], usedWebSearch: false };
   }

@@ -14,17 +14,35 @@ function isoDate(d: Date): string {
 export async function getEventStatusSnapshot(eventId: string, eventDate: string | null): Promise<EventStatusSnapshot> {
   const supabase = await createClient();
 
-  const [guestsRes, tasksRes, budgetRes, eventRes, rsvpRes, musicRes, musicCount, wishItemsRes, wishResRes] = await Promise.all([
+  const [
+    guestsRes,
+    tasksRes,
+    budgetRes,
+    eventRes,
+    rsvpRes,
+    musicRes,
+    musicCount,
+    wishItemsRes,
+    wishResRes,
+    scheduleRes,
+    settingsRes,
+    vendorsRes,
+  ] = await Promise.all([
     supabase.from("guests").select("name, rsvp_status, category").eq("event_id", eventId).order("name"),
     supabase.from("tasks").select("title, deadline, assignee_name, status").eq("event_id", eventId).order("deadline", { ascending: true, nullsFirst: false }),
     supabase.from("budget_items").select("category, planned_amount, actual_amount").eq("event_id", eventId),
-    supabase.from("events").select("budget_total").eq("id", eventId).single(),
-    supabase.from("rsvp_responses").select("food_preference, allergies").eq("event_id", eventId),
+    supabase.from("events").select("budget_total, event_type").eq("id", eventId).single(),
+    supabase.from("rsvp_responses").select("food_preference, allergies, meal_choice").eq("event_id", eventId),
     supabase.from("music_suggestions").select("song_title, artist, status").eq("event_id", eventId).neq("status", "nicht_gewuenscht").order("created_at", { ascending: false }).limit(8),
     supabase.from("music_suggestions").select("id", { count: "exact", head: true }).eq("event_id", eventId),
     supabase.from("wishlist_items").select("*").eq("event_id", eventId),
     supabase.from("wishlist_reservations").select("*").eq("event_id", eventId),
+    supabase.from("event_schedule").select("time_label, title").eq("event_id", eventId).order("sort_order"),
+    supabase.from("event_settings").select("gift_note").eq("event_id", eventId).maybeSingle(),
+    supabase.from("vendor_shortlist").select("name, category, status").eq("event_id", eventId).order("created_at"),
   ]);
+  const meals: Record<string, number> = {};
+  for (const r of rsvpRes.data ?? []) if (r.meal_choice) meals[r.meal_choice] = (meals[r.meal_choice] ?? 0) + 1;
   const wishlist = summarizeWishlist(wishItemsRes.data ?? [], wishResRes.data ?? []);
 
   const guests = guestsRes.data ?? [];
@@ -79,5 +97,10 @@ export async function getEventStatusSnapshot(eventId: string, eventDate: string 
       taken: wishlist.taken,
       openTitles: wishlist.items.filter((w) => w.state === "open").map((w) => w.title).slice(0, 20),
     },
+    occasion: eventRes.data?.event_type,
+    schedule: (scheduleRes.data ?? []).map((x) => ({ time: x.time_label, title: x.title })),
+    giftNote: settingsRes.data?.gift_note ?? null,
+    meals,
+    vendors: (vendorsRes.data ?? []).slice(0, 30),
   };
 }

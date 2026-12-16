@@ -1,3 +1,4 @@
+import { offers, type ModuleKey } from "@/lib/events/occasions";
 import type { ChatMessage, EventStatusSnapshot, PilotChatAnswer, PilotSource } from "./types";
 
 /**
@@ -42,9 +43,33 @@ export function formatStatusForPrompt(s: EventStatusSnapshot): string {
     ...s.budget.byCategory.map((c) => `  - ${c.category}: geplant ${euro(c.planned)}, ausgegeben ${euro(c.actual)}`),
     `Allergien laut Zusagen: ${s.food.allergies.length ? s.food.allergies.join("; ") : "keine angegeben"}.`,
     `Ernährungswünsche: ${s.food.preferences.length ? s.food.preferences.join("; ") : "keine angegeben"}.`,
-    `Wunschliste: ${s.wishlist.taken} von ${s.wishlist.total} Geschenken vergeben${s.wishlist.openTitles.length ? `; noch offen: ${s.wishlist.openTitles.join(", ")}` : ""}.`,
-    `Songwünsche: ${s.music.total}${s.music.top.length ? ` – z. B. ${s.music.top.map((m) => (m.artist ? `${m.title} (${m.artist})` : m.title)).join(", ")}` : ""}.`,
   ];
+  const has = (key: ModuleKey) => !s.occasion || offers(s.occasion, key);
+  if (s.occasion) lines.unshift(`Anlass: ${s.occasion}`);
+  if (has("wishlist")) {
+    lines.push(
+      `Wunschliste: ${s.wishlist.taken} von ${s.wishlist.total} Geschenken vergeben${s.wishlist.openTitles.length ? `; noch offen: ${s.wishlist.openTitles.join(", ")}` : ""}.`
+    );
+  } else {
+    lines.push("Wunschliste: gibt es bei diesem Anlass nicht.");
+  }
+  if (s.giftNote) lines.push(`Hinweis zu Geschenken für Gäste: ${s.giftNote}`);
+  if (has("songs")) {
+    lines.push(
+      `Songwünsche: ${s.music.total}${s.music.top.length ? ` – z. B. ${s.music.top.map((m) => (m.artist ? `${m.title} (${m.artist})` : m.title)).join(", ")}` : ""}.`
+    );
+  }
+  if (s.schedule?.length) lines.push(`Ablauf: ${s.schedule.map((x) => `${x.time} ${x.title}`).join("; ")}.`);
+  if (s.meals && Object.keys(s.meals).length) {
+    lines.push(`Menüwahl: ${Object.entries(s.meals).map(([m, n]) => `${n}× ${m}`).join(", ")}.`);
+  }
+  if (s.vendors) {
+    lines.push(
+      s.vendors.length
+        ? `Dienstleister auf der Merkliste: ${s.vendors.map((v) => `${v.name} (${v.category}, ${v.status})`).join("; ")}.`
+        : "Dienstleister: noch keine gemerkt."
+    );
+  }
   return lines.join("\n");
 }
 
@@ -72,6 +97,10 @@ const WEB_HINTS = [
   "ferien",
 ];
 
+/** Okti's answer when someone asks for web information and web search is off. */
+export const NO_WEB_ANSWER =
+  "Ich schaue nicht im Internet nach – ich kenne nur die Daten deiner Feier hier in der App. Öffnungszeiten, Bewertungen und Kontaktdaten von Anbietern findest du unter „Dienstleister“.";
+
 /** True when a question needs current information from the web. */
 export function looksLikeWebQuestion(question: string): boolean {
   const q = question.toLowerCase();
@@ -86,6 +115,29 @@ export function looksLikeWebQuestion(question: string): boolean {
 export function answerStatusQuestionLocally(s: EventStatusSnapshot, question: string): string | null {
   const q = question.toLowerCase();
   const g = s.guestCounts;
+
+  if (/(menü|menu|hauptspeise|fleisch|fisch)/.test(q) && s.meals) {
+    const entries = Object.entries(s.meals);
+    if (entries.length === 0) return "Bisher hat noch niemand ein Menü gewählt.";
+    return `Menüwahl bisher: ${entries.map(([m, n]) => `${n}× ${m}`).join(", ")}.`;
+  }
+
+  if (/(dienstleister|anbieter|fotograf|location|gebucht|caterer|catering|konditorei|gasthaus|restaurant|florist|band\b)/.test(q) && s.vendors) {
+    if (s.vendors.length === 0) {
+      return "Du hast dir noch keine Dienstleister gemerkt. Unter „Dienstleister“ findest du passende Anbieter mit Öffnungszeiten und Bewertungen.";
+    }
+    const booked = s.vendors.filter((v) => v.status === "gebucht");
+    const pending = s.vendors.filter((v) => v.status === "angefragt" || v.status === "angebot");
+    const parts = [`${s.vendors.length} Dienstleister auf deiner Merkliste.`];
+    if (booked.length) parts.push(`Gebucht: ${list(booked.map((v) => `${v.name} (${v.category})`))}.`);
+    if (pending.length) parts.push(`Angefragt bzw. Angebot offen: ${list(pending.map((v) => v.name))}.`);
+    return parts.join("\n");
+  }
+
+  if (/(ablauf|programm|wann ist die trauung|uhrzeit|zeitplan)/.test(q) && s.schedule) {
+    if (s.schedule.length === 0) return "Es gibt noch keinen Ablauf. Unter „Ablauf & Infos“ kannst du ihn anlegen.";
+    return `Ablauf:\n${s.schedule.map((x) => `• ${x.time} ${x.title}`).join("\n")}`;
+  }
 
   if (/(zugesagt|zusage|kommt|kommen|gäste|gast|absag|abgesagt|rsvp|geantwortet)/.test(q)) {
     const yes = s.guests.filter((x) => x.status === "zugesagt").map((x) => x.name);
@@ -124,11 +176,21 @@ export function answerStatusQuestionLocally(s: EventStatusSnapshot, question: st
     return `${a}\n${p}`;
   }
 
+  if (/(geschenk|wunschliste|reservier|schenken)/.test(q) && s.occasion && !offers(s.occasion, "wishlist")) {
+    return s.giftNote
+      ? `Für diesen Anlass gibt es keine Wunschliste. Deine Gäste sehen diesen Hinweis: „${s.giftNote}“`
+      : "Für diesen Anlass gibt es keine Wunschliste. Unter „Ablauf & Infos“ kannst du einen kurzen Hinweis zu Geschenken für deine Gäste hinterlegen.";
+  }
+
   if (/(geschenk|wunschliste|reservier|schenken)/.test(q)) {
     const w = s.wishlist;
     if (w.total === 0) return "Die Wunschliste ist noch leer. Unter „Wunschliste“ kannst du Wünsche anlegen – Gäste reservieren sie dann über ihren Link.";
     const open = w.openTitles.length ? `\nNoch offen: ${list(w.openTitles)}.` : "\nAlle Wünsche sind vergeben!";
     return `${w.taken} von ${w.total} Geschenken sind vergeben.${open}`;
+  }
+
+  if (/(song|lied|musik|playlist|dj)/.test(q) && s.occasion && !offers(s.occasion, "songs")) {
+    return "Für diesen Anlass sind keine Songwünsche vorgesehen.";
   }
 
   if (/(song|lied|musik|playlist|dj)/.test(q)) {

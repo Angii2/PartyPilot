@@ -12,11 +12,12 @@ import {
 } from "@/lib/events/eventTypes";
 import type { EventType } from "@/types/database";
 import { slugify } from "@/lib/utils";
+import { defaultGuestSettings, getOccasion } from "@/lib/events/occasions";
 
 const DEFAULT_BUDGET_CATEGORIES: Record<EventType, string[]> = {
   kindergeburtstag: ["Essen", "Getränke", "Deko", "Spiele & Aktivitäten", "Mitgebsel", "Location", "Sonstiges"],
   erwachsenengeburtstag: ["Essen", "Getränke", "Location", "Musik / DJ", "Deko", "Sonstiges"],
-  taufe: ["Essen", "Kaffee & Kuchen", "Location", "Deko", "Fotograf", "Sonstiges"],
+  taufe: ["Essen im Gasthaus", "Tauftorte & Kaffee", "Taufkerze & Taufkleid", "Einladungen & Dankeskarten", "Fotograf", "Blumenschmuck", "Sonstiges"],
   hochzeit: ["Location", "Essen & Getränke", "Torte", "Fotograf", "Musik / DJ / Band", "Blumen & Deko", "Kleidung & Ringe", "Papeterie", "Sonstiges"],
   party: ["Getränke", "Essen", "Location", "Musik / DJ", "Deko", "Sonstiges"],
   sonstiges: ["Essen", "Getränke", "Location", "Deko", "Sonstiges"],
@@ -132,7 +133,27 @@ export async function createEventAction(input: CreateEventInput) {
     await supabase.from("event_answers").insert(answerRows);
   }
 
-  await supabase.from("event_settings").insert({ event_id: event.id });
+  // Start with the modules that fit this occasion: e.g. no wishlist and no
+  // song requests for a christening, menu choice and gift note for a wedding.
+  const occasion = getOccasion(input.eventType);
+  await supabase.from("event_settings").insert({
+    event_id: event.id,
+    ...defaultGuestSettings(input.eventType),
+    ask_meal_choice: occasion.modules.mealChoice === "on",
+    ask_kids_pickup: occasion.modules.kidsPickup === "on",
+    guest_can_add_contributions: occasion.modules.contributions === "on",
+    gift_note: occasion.modules.giftNote === "on" && occasion.giftNoteExample ? occasion.giftNoteExample : null,
+  });
+  if (occasion.scheduleTemplate.length > 0 && occasion.modules.schedule === "on") {
+    await supabase.from("event_schedule").insert(
+      occasion.scheduleTemplate.map((item, i) => ({
+        event_id: event.id,
+        time_label: item.time,
+        title: item.title,
+        sort_order: i,
+      }))
+    );
+  }
 
   const budgetCategories = DEFAULT_BUDGET_CATEGORIES[input.eventType];
   await supabase.from("budget_items").insert(
