@@ -1,14 +1,16 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { ChevronLeft, Loader2, Sparkles } from "lucide-react";
+import { Check, ChevronLeft, Loader2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/input";
 import { QuestionField } from "@/components/wizard/question-field";
+import { OctivoAssistantAvatar } from "@/components/brand/octivo-assistant-avatar";
 import {
   EVENT_TYPES,
   EVENT_TYPE_QUESTIONS,
   GENERAL_QUESTIONS,
+  getEventTypeDef,
   type QuestionDef,
 } from "@/lib/events/eventTypes";
 import type { EventType } from "@/types/database";
@@ -90,10 +92,10 @@ export function PlanWizard() {
             <button
               key={t.type}
               onClick={() => selectType(t.type)}
-              className="flex flex-col items-center gap-2 rounded-3xl border border-black/[0.04] bg-white p-6 text-center shadow-soft transition hover:-translate-y-0.5 hover:shadow-lift"
+              className="flex min-w-0 flex-col items-center gap-2 rounded-3xl border border-black/[0.04] bg-white p-6 text-center shadow-soft transition hover:-translate-y-0.5 hover:shadow-lift"
             >
               <span className="text-3xl">{t.emoji}</span>
-              <span className="font-medium text-ink">{t.label}</span>
+              <span className="max-w-full hyphens-auto break-words font-medium text-ink">{t.label}</span>
               <span className="text-xs text-ink/50">{t.description}</span>
             </button>
           ))}
@@ -102,9 +104,17 @@ export function PlanWizard() {
     );
   }
 
+  const typeDef = eventType ? getEventTypeDef(eventType) : null;
+
   if (step === "sonstiges-intro") {
     return (
-      <div className="mx-auto max-w-lg">
+      <WizardShell
+        emoji={typeDef?.emoji}
+        label={typeDef?.label}
+        title="Erzähl uns von deinem Anlass"
+        text="Aus deiner Beschreibung stellt die KI passende Fragen zusammen – so wird der Plan genau auf deine Feier zugeschnitten."
+        current={1}
+      >
         <button
           onClick={() => setStep("select")}
           className="mb-6 flex items-center gap-1 text-sm text-ink/50 hover:text-ink"
@@ -136,12 +146,18 @@ export function PlanWizard() {
             </>
           )}
         </Button>
-      </div>
+      </WizardShell>
     );
   }
 
   return (
-    <div className="mx-auto max-w-lg">
+    <WizardShell
+      emoji={typeDef?.emoji}
+      label={eventType === "sonstiges" && customDescription.trim() ? customDescription.trim() : typeDef?.label}
+      title="Fast geschafft"
+      text="Je mehr du verrätst, desto passender werden Empfehlungen, Aufgaben und Einkaufsliste. Du kannst alles später noch ändern."
+      current={1}
+    >
       <button
         onClick={() => setStep(eventType === "sonstiges" ? "sonstiges-intro" : "select")}
         className="mb-6 flex items-center gap-1 text-sm text-ink/50 hover:text-ink"
@@ -178,6 +194,67 @@ export function PlanWizard() {
           </>
         )}
       </Button>
+    </WizardShell>
+  );
+}
+
+const WIZARD_STEPS = ["Anlass wählen", "Details beantworten", "Plan erhalten"];
+
+/**
+ * Phones keep the single centred column. From the `lg` breakpoint the form
+ * moves to the right and a pinned panel on the left shows the chosen occasion
+ * and where the host is in the flow, so wide screens are not one narrow strip.
+ */
+function WizardShell({
+  emoji,
+  label,
+  title,
+  text,
+  current,
+  children,
+}: {
+  emoji?: string;
+  label?: string;
+  title: string;
+  text: string;
+  current: number;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="mx-auto max-w-lg lg:grid lg:max-w-none lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start lg:gap-12 xl:gap-16">
+      <aside className="hidden rounded-3xl border border-black/[0.04] bg-white p-8 shadow-card lg:sticky lg:top-12 lg:block">
+        <OctivoAssistantAvatar size="lg" />
+        {label && (
+          <p className="mt-6 break-words text-sm font-medium text-coral-600">
+            {emoji} {label}
+          </p>
+        )}
+        <h2 className="mt-1 font-display text-2xl font-semibold text-ink">{title}</h2>
+        <p className="mt-3 text-sm leading-relaxed text-ink/60">{text}</p>
+        <ol className="mt-8 space-y-3">
+          {WIZARD_STEPS.map((s, i) => {
+            const done = i < current;
+            const active = i === current;
+            return (
+              <li key={s} className="flex items-center gap-3 text-sm">
+                <span
+                  className={
+                    done
+                      ? "flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-mint-500 text-white"
+                      : active
+                        ? "flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-coral-500 font-semibold text-white"
+                        : "flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-black/5 font-semibold text-ink/40"
+                  }
+                >
+                  {done ? <Check className="h-4 w-4" /> : i + 1}
+                </span>
+                <span className={active ? "font-medium text-ink" : "text-ink/50"}>{s}</span>
+              </li>
+            );
+          })}
+        </ol>
+      </aside>
+      <div className="min-w-0">{children}</div>
     </div>
   );
 }

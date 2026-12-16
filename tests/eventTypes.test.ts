@@ -7,9 +7,11 @@ import {
 } from "@/lib/events/eventTypes";
 
 describe("eventTypes", () => {
-  it("never includes weddings in the event type selection", () => {
-    const labels = EVENT_TYPES.map((t) => t.label.toLowerCase());
-    expect(labels.some((l) => l.includes("hochzeit"))).toBe(false);
+  it("offers weddings with their own questionnaire", () => {
+    expect(EVENT_TYPES.some((t) => t.type === "hochzeit")).toBe(true);
+    const keys = getQuestionsForEventType("hochzeit").map((q) => q.key);
+    expect(keys).toContain("couple_names");
+    expect(keys).toContain("seating_plan");
   });
 
   it("combines general and type-specific questions", () => {

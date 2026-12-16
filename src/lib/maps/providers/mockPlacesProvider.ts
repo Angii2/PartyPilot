@@ -15,7 +15,7 @@ export class MockPlacesProvider implements PlacesProvider {
       configured: false,
       results: [],
       message:
-        "Die lokale Suche ist noch nicht verbunden. Sobald ein GOOGLE_MAPS_API_KEY hinterlegt ist, erscheinen hier echte Anbieter in deiner Nähe - Octivo erfindet keine Anbieter.",
+        "Die lokale Suche ist noch nicht verbunden. Sobald ein GOOGLE_MAPS_API_KEY hinterlegt ist, erscheinen hier echte Anbieter in deiner Nähe - Party Pilot erfindet keine Anbieter.",
     };
   }
 }

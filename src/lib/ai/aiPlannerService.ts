@@ -1,11 +1,11 @@
 import "server-only";
-import type { AiProvider, ChatMessage, EventContext } from "./types";
+import type { AiProvider, ChatMessage, EventContext, EventStatusSnapshot } from "./types";
 import { MockAiProvider } from "./providers/mockProvider";
 import { AnthropicAiProvider } from "./providers/anthropicProvider";
 import type { EventRow } from "@/types/database";
 
 /**
- * Single entry point for every AI capability in Octivo (spec §25).
+ * Single entry point for every AI capability in Party Pilot (spec §25).
  * The rest of the app calls these functions and never talks to a provider
  * directly, so swapping AI_PROVIDER (mock -> anthropic -> anything else)
  * never touches calling code.
@@ -57,5 +57,8 @@ export const AiPlannerService = {
   },
   generateEventQuestions(ctx: Pick<EventContext, "eventType" | "answers">, freeTextDescription: string) {
     return getProvider().generateEventQuestions(ctx, freeTextDescription);
+  },
+  chatWithPilot(ctx: EventContext, status: EventStatusSnapshot, question: string, history: ChatMessage[] = []) {
+    return getProvider().chatWithPilot(ctx, status, question, history);
   },
 };

@@ -9,6 +9,7 @@ import {
   Settings,
   Rss,
   Images,
+  Gift,
   MapPin,
   type LucideIcon,
 } from "lucide-react";
@@ -24,6 +25,7 @@ export const SIDEBAR_ITEMS: NavItem[] = [
   { href: (id) => `/dashboard/${id}`, label: "Dashboard", icon: LayoutDashboard, matchExact: true },
   { href: (id) => `/dashboard/${id}/guests`, label: "Gäste", icon: Users },
   { href: (id) => `/dashboard/${id}/tasks`, label: "Aufgaben", icon: ListChecks },
+  { href: (id) => `/dashboard/${id}/wishlist`, label: "Wunschliste", icon: Gift },
   { href: (id) => `/dashboard/${id}/food`, label: "Essen", icon: UtensilsCrossed },
   { href: (id) => `/dashboard/${id}/budget`, label: "Budget", icon: Wallet },
   { href: (id) => `/dashboard/${id}/music`, label: "Musik", icon: Music2 },
@@ -42,6 +44,7 @@ export const BOTTOM_NAV_ITEMS: NavItem[] = [
 ];
 
 export const MORE_NAV_ITEMS: NavItem[] = [
+  { href: (id) => `/dashboard/${id}/wishlist`, label: "Wunschliste", icon: Gift },
   { href: (id) => `/dashboard/${id}/food`, label: "Essen", icon: UtensilsCrossed },
   { href: (id) => `/dashboard/${id}/budget`, label: "Budget", icon: Wallet },
   { href: (id) => `/dashboard/${id}/local`, label: "Lokale Suche", icon: MapPin },

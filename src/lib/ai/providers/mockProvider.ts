@@ -8,6 +8,8 @@ import type {
   ShoppingListItem,
   TaskSuggestion,
 } from "../types";
+import type { EventStatusSnapshot, PilotChatAnswer } from "../types";
+import { answerStatusQuestionLocally, looksLikeWebQuestion } from "../pilot";
 
 /**
  * Deterministic, rule-based stand-in for a real LLM provider. It never
@@ -44,6 +46,8 @@ function occasionLabel(ctx: EventContext): string {
       return "den Geburtstag";
     case "taufe":
       return "die Taufe";
+    case "hochzeit":
+      return "die Hochzeit";
     case "party":
       return "die Feier";
     default:
@@ -111,6 +115,17 @@ export class MockAiProvider implements AiProvider {
         category: "essen",
         title: "Essen & Getränke",
         body: "Ein Buffet oder Fingerfood-Stationen sind bei größeren Gruppen meist entspannter zu organisieren als ein Sitzmenü.",
+      });
+    } else if (ctx.eventType === "hochzeit") {
+      recs.push({
+        category: "ablauf",
+        title: "Früh buchen",
+        body: "Location, Fotograf und Musik sind an beliebten Samstagen oft 9–12 Monate im Voraus vergeben – diese drei am besten zuerst anfragen.",
+      });
+      recs.push({
+        category: "ablauf",
+        title: "Tagesablauf mit Puffer",
+        body: `Für ${guests} Gäste lohnt sich ein Ablauf mit Sektempfang nach der Trauung, Zeit für Fotos und einem klaren Startpunkt für Essen und Reden.`,
       });
     } else if (ctx.eventType === "taufe") {
       recs.push({
@@ -204,6 +219,17 @@ export class MockAiProvider implements AiProvider {
     if (ctx.eventType === "taufe") {
       base.push({ title: "Fotograf anfragen", daysBeforeEvent: 21 });
     }
+    if (ctx.eventType === "hochzeit") {
+      base.push(
+        { title: "Location und Termin fixieren", daysBeforeEvent: 300 },
+        { title: "Fotograf und Musik buchen", daysBeforeEvent: 270 },
+        { title: "Save-the-Date verschicken", daysBeforeEvent: 240 },
+        { title: "Trauung beim Standesamt anmelden", daysBeforeEvent: 180 },
+        { title: "Menü verkosten und festlegen", daysBeforeEvent: 90 },
+        { title: "Sitzplan erstellen", daysBeforeEvent: 21 },
+        { title: "Ringe abholen", daysBeforeEvent: 14 }
+      );
+    }
 
     return base;
   }
@@ -263,5 +289,24 @@ export class MockAiProvider implements AiProvider {
     questions.push({ question: "Gibt es Allergien oder besondere Ernährungswünsche?", type: "text" });
 
     return questions;
+  }
+
+  async chatWithPilot(
+    ctx: EventContext,
+    status: EventStatusSnapshot,
+    question: string,
+    history: ChatMessage[]
+  ): Promise<PilotChatAnswer> {
+    const fromStatus = answerStatusQuestionLocally(status, question);
+    if (fromStatus) return { answer: fromStatus, sources: [], usedWebSearch: false };
+    if (looksLikeWebQuestion(question)) {
+      return {
+        answer:
+          "Dafür müsste ich im Internet nachsehen – die Websuche ist aber noch nicht verbunden. Sobald AI_PROVIDER=anthropic und ein ANTHROPIC_API_KEY hinterlegt sind, suche ich dir z. B. Öffnungszeiten oder Kontaktdaten heraus.",
+        sources: [],
+        usedWebSearch: false,
+      };
+    }
+    return { answer: await this.answerEventQuestion(ctx, question, history), sources: [], usedWebSearch: false };
   }
 }

@@ -1,4 +1,4 @@
-import type { EventType } from "@/types/database";
+import type { EventType, MusicStatus, RsvpStatus, TaskStatus } from "@/types/database";
 
 /**
  * Everything the AI is allowed to reason about for one event. Built from
@@ -59,6 +59,35 @@ export interface ChatMessage {
   content: string;
 }
 
+/**
+ * Live status of one event, loaded fresh before every chatbot answer so Okti
+ * can answer "Wie viele Gäste haben zugesagt?" from real data.
+ */
+export interface EventStatusSnapshot {
+  today: string;
+  daysUntilEvent: number | null;
+  guests: { name: string; status: RsvpStatus; category: string | null }[];
+  guestCounts: { total: number; eingeladen: number; zugesagt: number; abgesagt: number; offen: number };
+  openTasks: { title: string; deadline: string | null; assignee: string | null; status: TaskStatus }[];
+  taskCounts: { total: number; offen: number; erledigt: number };
+  budget: { total: number | null; planned: number; actual: number; byCategory: { category: string; planned: number; actual: number }[] };
+  food: { allergies: string[]; preferences: string[] };
+  music: { total: number; top: { title: string; artist: string | null; status: MusicStatus }[] };
+  wishlist: { total: number; taken: number; openTitles: string[] };
+}
+
+export interface PilotSource {
+  title: string;
+  url: string;
+}
+
+export interface PilotChatAnswer {
+  answer: string;
+  /** Web pages the answer drew on; always shown as clickable links in the chat. */
+  sources: PilotSource[];
+  usedWebSearch: boolean;
+}
+
 export interface AiProvider {
   readonly name: string;
   generateEventPlan(context: EventContext): Promise<EventPlan>;
@@ -67,4 +96,6 @@ export interface AiProvider {
   generateTaskList(context: EventContext): Promise<TaskSuggestion[]>;
   answerEventQuestion(context: EventContext, question: string, history: ChatMessage[]): Promise<string>;
   generateEventQuestions(context: Pick<EventContext, "eventType" | "answers">, freeTextDescription: string): Promise<GeneratedQuestion[]>;
+  /** Okti, the chatbot: answers from the live event status and, where available, the web. */
+  chatWithPilot(context: EventContext, status: EventStatusSnapshot, question: string, history: ChatMessage[]): Promise<PilotChatAnswer>;
 }

@@ -1,38 +1,76 @@
-# Octivo
+# Party Pilot
 
-_Plan smart with Octivo._
+_Plan smart with Party Pilot._
 
-Octivo ist ein persönlicher KI-Planer für private Feiern: Kindergeburtstage,
+Party Pilot ist ein persönlicher KI-Planer für private Feiern: Kindergeburtstage,
 Erwachsenengeburtstage, Taufen, Partys und sonstige private Anlässe. Der Gastgeber
 beantwortet ein paar Fragen, die KI erstellt daraus einen individuellen Plan
 (Empfehlungen, Aufgaben, Einkaufsliste), und Gäste nehmen über einen persönlichen
 Link teil – ganz ohne eigenen Account.
 
-Hochzeiten sind bewusst nicht Teil des MVP.
+Unterstützte Anlässe: Kindergeburtstag, Erwachsenengeburtstag, Hochzeit,
+Taufe, Party und Sonstiges.
 
 ## Marke
 
-Octivo tritt als ein durchgängiger Oktopus-Charakter auf:
+Das Logo liegt unter `public/brand/partypilot-logo.png`; daraus sind auch die
+App-Icons (`src/app/icon.png`, `src/app/apple-icon.png`) erzeugt.
 
-- **`OctivoMark`** (`src/components/brand/octivo-mark.tsx`) ist die reine
-  Bildmarke - ein minimalistischer, geometrischer Oktopus (Kuppelkopf + sechs
-  gleichmäßige Tentakel-Striche), ohne Cartoon-Gesicht. Aus wiederholbaren
-  Formeln statt Freihandkurven gebaut, damit er bei jeder Größe symmetrisch
-  bleibt.
-- **`OctivoLogo`** kombiniert die Marke mit dem Schriftzug „Octivo“ und sitzt
-  konsistent in Navbar, Sidebar, Login/Registrierung und im Gäste-Header.
-- **`OctivoAssistantAvatar`** ist dasselbe Zeichen als Maskottchen (mit
-  Punktaugen, in einer Teal-Farbchip, sanft schwebende Idle-Animation) und ist
-  überall der Octivo-KI-Assistent - im Chat-Panel, in proaktiven Hinweisen
-  (`OctivoTip`) und in leeren Listenzuständen (`EmptyState`).
-- Die Markenfarbe ist ein eigenständiges Teal (`octivo` in
-  `tailwind.config.ts`), getrennt von den Produktfarben (Koralle bleibt die
-  primäre Aktionsfarbe für Buttons), damit die Maskottchen-Identität klar
-  erkennbar bleibt, ohne jede Komponente im Screen neu einzufärben.
+- **Bildmarke** (`OctivoMark` in `src/components/brand/octivo-mark.tsx`): ein
+  Papierflieger mit Konfetti-Spur, als schlankes Linien-Icon nachgezeichnet.
+  `variant="mono"` zeichnet ihn einfarbig (z. B. weiß auf Teal).
+- **Schriftzug** (`PartyPilotWordmark` / `OctivoLogo`): „partypilot“ in
+  runder Schrift (Nunito) – „party“ in Teal, „pil“ und „t“ in Pink, das „o“
+  in Gold, mit kleinem Funken über dem „l“.
+- **Assistent** (`OctivoAssistantAvatar`): der Papierflieger weiß auf einem
+  Teal-Chip, überall dort, wo die KI spricht.
+- **Farben** (`brand` und `octivo` in `tailwind.config.ts`): Teal `#22807F`,
+  Pink `#DC447D`, Gold `#E0A03A`, Himmelblau `#E1F7FD`. Koralle bleibt die
+  Farbe für Aktions-Buttons.
+
+Die Komponenten heißen intern noch `Octivo…`, damit bestehende Importe
+funktionieren; sichtbar ist überall „Party Pilot“.
+
+## Okti – der Chatbot
+
+Okti ist ein Oktopus mit Pilotenbrille (`src/components/brand/okti.tsx`) und
+der Chatbot der App. Er sitzt als Chat auf der Dashboard-Übersicht und als
+schwebender Button „Frag Okti“ auf allen anderen Dashboard-Seiten (am Handy
+öffnet er sich bildschirmfüllend).
+
+- **Status-Fragen** („Wer hat zugesagt?“, „Welche Aufgaben sind offen?“,
+  „Wie steht das Budget?“, „Gibt es Allergien?“): Vor jeder Antwort lädt
+  `getEventStatusSnapshot` (`src/lib/data/eventStatus.ts`) Gäste, Aufgaben,
+  Budget, Essen und Musik frisch mit der Session des Gastgebers (RLS).
+- **Web-Fragen** (Öffnungszeiten, Adressen, Telefonnummern, Wetter …): Mit
+  `AI_PROVIDER=anthropic` bekommt Claude das Web-Search-Tool
+  (`web_search_20250305`, max. 3 Suchen pro Frage, Standort Österreich). Die
+  zitierten Seiten erscheinen als klickbare Quellen unter der Antwort.
+- **Ohne API-Key** beantwortet der Mock-Provider Status-Fragen direkt aus
+  den Daten und erklärt bei Web-Fragen, dass die Websuche nicht verbunden ist.
+- Die Regeln dafür liegen als reine Funktionen in `src/lib/ai/pilot.ts` und
+  sind in `tests/pilot.test.ts` getestet.
+
+## Datenschutz (DSGVO)
+
+- **Impressum** (`/impressum`) und **Datenschutzerklärung** (`/datenschutz`)
+  lesen Name, Anschrift, E-Mail usw. aus `NEXT_PUBLIC_LEGAL_*`. Solange diese
+  fehlen, stehen dort klar markierte Platzhalter. Die Texte sind eine
+  Vorlage – vor dem Start bitte rechtlich prüfen lassen.
+- **Allergien** sind Gesundheitsdaten und werden nur mit ausdrücklicher
+  Einwilligung des Gastes gespeichert (Checkbox im Zusage-Formular).
+- **Automatische Löschung:** `/api/cron/retention` läuft täglich (Vercel
+  Cron, `vercel.json`). Nach `RETENTION_SENSITIVE_DAYS` (30) Tagen werden
+  Allergien, Essenswünsche, Nachrichten, Gäste-Kontaktdaten und Gäste-Links
+  gelöscht, nach `RETENTION_EVENT_DAYS` (365) Tagen die ganze Feier inkl.
+  Fotos. Dafür muss `CRON_SECRET` gesetzt sein.
+- **Feier löschen:** Gastgeber können eine Feier in den Einstellungen sofort
+  und endgültig löschen.
+- Nur technisch notwendige Cookies (Anmeldung), kein Tracking.
 
 ## Tech-Stack
 
-- **Next.js 14** (App Router, Server Actions, TypeScript)
+- **Next.js 15** mit React 19 (App Router, Server Actions, TypeScript); `npm audit --omit=dev` ohne Befunde
 - **Tailwind CSS** für ein eigenständiges, mobile-first Design
 - **Supabase** (Postgres, Auth, Storage) mit konsequentem Row Level Security
 - **Austauschbare KI-Anbindung** über `AiPlannerService` (Mock-Provider ohne
@@ -94,7 +132,7 @@ gekennzeichnete Inhalte, kein Account nötig. Für echte KI-Antworten:
 ```
 AI_PROVIDER=anthropic
 ANTHROPIC_API_KEY=sk-ant-...
-ANTHROPIC_MODEL=claude-sonnet-5
+ANTHROPIC_MODEL=claude-sonnet-5-5
 ```
 
 ### 3. Google Maps Platform (optional)
@@ -158,15 +196,13 @@ tests/                     Vitest-Unit-Tests
 
 ## Was fehlt bzw. bewusst nicht im MVP ist
 
-Gemäß Spezifikation nicht implementiert: Hochzeiten, Social-Network-Features,
+Gemäß Spezifikation nicht implementiert: Social-Network-Features,
 öffentliche Profile, komplexes Chat-System, Song-Ranking/-Voting,
 Marketplace, eigenes Bezahlsystem, vollständige Spotify-/Apple-Music-
 Integration. Die DJ-Ansicht ist aktuell Teil des (authentifizierten)
 Host-Dashboards statt eines eigenen Gäste-ähnlichen Links – das lässt sich
 bei Bedarf leicht analog zu den Guest-Tokens ergänzen.
 
-Bekannte Punkte für produktiven Einsatz: `next@14.2.x` hat laut `npm audit`
-noch offene Advisories, die erst mit einem Next-15-Upgrade vollständig
-behoben sind (außerhalb des Scopes dieses MVP); das Adress-Geocoding
-(Lat/Lng) für Events ist als Datenbankfeld vorbereitet, aber noch nicht an
-ein Geocoding aus dem Adressfeld angebunden.
+Bekannte Punkte für produktiven Einsatz: Das Adress-Geocoding (Lat/Lng) für
+Events ist als Datenbankfeld vorbereitet, aber noch nicht an ein Geocoding aus
+dem Adressfeld angebunden.

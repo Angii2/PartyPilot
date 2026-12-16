@@ -21,6 +21,7 @@ export function RsvpForm({
     existing?.attending === true ? "yes" : existing?.attending === false ? "no" : null
   );
   const [saved, setSaved] = useState(false);
+  const [allergies, setAllergies] = useState(existing?.allergies ?? "");
   const [isPending, startTransition] = useTransition();
 
   return (
@@ -78,7 +79,25 @@ export function RsvpForm({
         </div>
         <div>
           <Label htmlFor="allergies">Allergien</Label>
-          <Input id="allergies" name="allergies" defaultValue={existing?.allergies ?? ""} placeholder="z. B. Nüsse" />
+          <Input
+            id="allergies"
+            name="allergies"
+            value={allergies}
+            onChange={(e) => setAllergies(e.target.value)}
+            placeholder="z. B. Nüsse"
+          />
+          {allergies.trim() && (
+            <label className="mt-2 flex items-start gap-2 text-xs text-ink/60">
+              <input type="checkbox" name="health_consent" required defaultChecked={!!existing?.allergies} className="mt-0.5 h-4 w-4 shrink-0 rounded border-black/20" />
+              <span>
+                Ich bin einverstanden, dass diese Angaben zu Allergien an den Gastgeber gehen, nur für die Planung des Essens
+                genutzt und kurz nach der Feier automatisch gelöscht werden.{" "}
+                <a href="/datenschutz" target="_blank" className="underline">
+                  Datenschutz
+                </a>
+              </span>
+            </label>
+          )}
         </div>
         <div>
           <Label htmlFor="message">Nachricht an den Gastgeber (optional)</Label>

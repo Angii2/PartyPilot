@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { OctivoMark } from "./octivo-mark";
+import { BRAND, OctivoMark } from "./octivo-mark";
 
 type Size = "sm" | "md" | "lg";
 
-const MARK_SIZE: Record<Size, number> = { sm: 22, md: 26, lg: 34 };
+const MARK_SIZE: Record<Size, number> = { sm: 28, md: 36, lg: 48 };
 const TEXT_CLASS: Record<Size, string> = {
-  sm: "text-base",
-  md: "text-lg",
-  lg: "text-2xl",
+  sm: "text-xl",
+  md: "text-2xl",
+  lg: "text-4xl",
 };
 
 export interface OctivoLogoProps {
@@ -20,21 +20,57 @@ export interface OctivoLogoProps {
   markOnly?: boolean;
 }
 
+/**
+ * The "partypilot" wordmark as in the logo: lowercase, rounded type,
+ * "party" in teal, "pil" and "t" in pink, the "o" in gold, with a small
+ * gold spark above the "l".
+ */
+export function PartyPilotWordmark({ className }: { className?: string }) {
+  return (
+    <span
+      className={cn("font-logo font-extrabold lowercase leading-none tracking-tight", className)}
+      aria-label="Party Pilot"
+    >
+      <span aria-hidden="true" style={{ color: BRAND.teal }}>
+        party
+      </span>
+      <span aria-hidden="true" style={{ color: BRAND.pink }}>
+        pi
+      </span>
+      <span aria-hidden="true" className="relative" style={{ color: BRAND.pink }}>
+        l
+        <svg
+          viewBox="0 0 20 12"
+          className="absolute -top-[0.42em] left-1/2 h-[0.38em] w-[0.62em] -translate-x-1/2"
+          fill="none"
+          stroke={BRAND.gold}
+          strokeWidth={2.6}
+          strokeLinecap="round"
+        >
+          <path d="M10 1.5 V6 M3 4 L6 7.5 M17 4 L14 7.5" />
+        </svg>
+      </span>
+      <span aria-hidden="true" style={{ color: BRAND.gold }}>
+        o
+      </span>
+      <span aria-hidden="true" style={{ color: BRAND.pink }}>
+        t
+      </span>
+    </span>
+  );
+}
+
 export function OctivoLogo({ size = "md", href, className, markOnly = false }: OctivoLogoProps) {
   const content = (
-    <span className={cn("inline-flex items-center gap-2 text-octivo-600", className)}>
-      <span className="flex items-center justify-center rounded-xl2 bg-octivo-50 p-1.5 text-octivo-600">
-        <OctivoMark size={MARK_SIZE[size]} />
-      </span>
-      {!markOnly && (
-        <span className={cn("font-display font-semibold text-ink", TEXT_CLASS[size])}>Octivo</span>
-      )}
+    <span className={cn("inline-flex items-center gap-1.5", className)}>
+      <OctivoMark size={MARK_SIZE[size]} />
+      {!markOnly && <PartyPilotWordmark className={TEXT_CLASS[size]} />}
     </span>
   );
 
   if (href) {
     return (
-      <Link href={href} className="inline-flex">
+      <Link href={href} className="inline-flex" aria-label="Party Pilot – zur Startseite">
         {content}
       </Link>
     );

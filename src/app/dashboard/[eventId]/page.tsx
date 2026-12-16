@@ -1,10 +1,10 @@
-import { Users, ListChecks, Wallet, UtensilsCrossed, Music2, CheckCircle2, Circle } from "lucide-react";
+import { Users, ListChecks, Wallet, UtensilsCrossed, Music2, CheckCircle2, Circle, Gift } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getEventForHost } from "@/lib/data/events";
 import { getDashboardOverview } from "@/lib/data/overview";
 import { EventHeader } from "@/components/dashboard/event-header";
 import { StatCard } from "@/components/dashboard/stat-card";
-import { AiAssistant } from "@/components/dashboard/ai-assistant";
+import { PilotChat } from "@/components/dashboard/pilot-chat";
 import { RecommendationsList } from "@/components/dashboard/recommendations-list";
 import { OctivoTip } from "@/components/dashboard/octivo-tip";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
@@ -95,6 +95,15 @@ export default async function DashboardOverviewPage({
           ]}
         />
         <StatCard
+          title="Wunschliste"
+          icon={Gift}
+          href={`/dashboard/${eventId}/wishlist`}
+          rows={[
+            { label: "vergeben", value: overview.wishlist.taken },
+            { label: "offen", value: overview.wishlist.open },
+          ]}
+        />
+        <StatCard
           title="Musik"
           icon={Music2}
           href={`/dashboard/${eventId}/music`}
@@ -103,7 +112,7 @@ export default async function DashboardOverviewPage({
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
-        <div className="space-y-6 lg:col-span-3">
+        <div className="min-w-0 space-y-6 lg:col-span-3">
           <Card>
             <CardHeader>
               <CardTitle>Noch zu erledigen</CardTitle>
@@ -148,8 +157,8 @@ export default async function DashboardOverviewPage({
           </Card>
         </div>
 
-        <div className="lg:col-span-2">
-          <AiAssistant eventId={eventId} />
+        <div className="min-w-0 lg:sticky lg:top-10 lg:col-span-2 lg:self-start">
+          <PilotChat eventId={eventId} variant="inline" />
         </div>
       </div>
     </div>
