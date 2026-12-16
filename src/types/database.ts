@@ -226,7 +226,11 @@ export interface EventSettingsRow {
 // way that collapses every table's Row/Insert/Update to `never` for
 // hand-written Database types like this one - regenerating types via the
 // Supabase CLI against a real project may lift this pin.
-type Table<Row, Insert, Update> = { Row: Row; Insert: Insert; Update: Update; Relationships: [] };
+// Mapped types turn the row interfaces into plain object types; newer
+// supabase-js versions only accept table types with an implicit index
+// signature, which interfaces do not have.
+type Plain<T> = { [K in keyof T]: T[K] };
+type Table<Row, Insert, Update> = { Row: Plain<Row>; Insert: Plain<Insert>; Update: Plain<Update>; Relationships: [] };
 
 export type Database = {
   __InternalSupabase: { PostgrestVersion: "12" };
@@ -250,7 +254,9 @@ export type Database = {
       ai_recommendations: Table<AiRecommendationRow, Partial<AiRecommendationRow> & { event_id: string; category: RecommendationCategory; title: string; body: string }, Partial<AiRecommendationRow>>;
       event_settings: Table<EventSettingsRow, Partial<EventSettingsRow> & { event_id: string }, Partial<EventSettingsRow>>;
     };
-    Views: Record<string, never>;
-    Functions: Record<string, never>;
+    Views: { [_ in never]: never };
+    Functions: { [_ in never]: never };
+    Enums: { [_ in never]: never };
+    CompositeTypes: { [_ in never]: never };
   };
 };

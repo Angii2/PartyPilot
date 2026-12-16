@@ -52,7 +52,7 @@ schwebender Button „Frag Okti“ auf allen anderen Dashboard-Seiten (am Handy
 
 ## Tech-Stack
 
-- **Next.js 14** (App Router, Server Actions, TypeScript)
+- **Next.js 15** mit React 19 (App Router, Server Actions, TypeScript); `npm audit --omit=dev` ohne Befunde
 - **Tailwind CSS** für ein eigenständiges, mobile-first Design
 - **Supabase** (Postgres, Auth, Storage) mit konsequentem Row Level Security
 - **Austauschbare KI-Anbindung** über `AiPlannerService` (Mock-Provider ohne
@@ -114,7 +114,7 @@ gekennzeichnete Inhalte, kein Account nötig. Für echte KI-Antworten:
 ```
 AI_PROVIDER=anthropic
 ANTHROPIC_API_KEY=sk-ant-...
-ANTHROPIC_MODEL=claude-sonnet-5
+ANTHROPIC_MODEL=claude-sonnet-5-5
 ```
 
 ### 3. Google Maps Platform (optional)
@@ -185,8 +185,6 @@ Integration. Die DJ-Ansicht ist aktuell Teil des (authentifizierten)
 Host-Dashboards statt eines eigenen Gäste-ähnlichen Links – das lässt sich
 bei Bedarf leicht analog zu den Guest-Tokens ergänzen.
 
-Bekannte Punkte für produktiven Einsatz: `next@14.2.x` hat laut `npm audit`
-noch offene Advisories, die erst mit einem Next-15-Upgrade vollständig
-behoben sind (außerhalb des Scopes dieses MVP); das Adress-Geocoding
-(Lat/Lng) für Events ist als Datenbankfeld vorbereitet, aber noch nicht an
-ein Geocoding aus dem Adressfeld angebunden.
+Bekannte Punkte für produktiven Einsatz: Das Adress-Geocoding (Lat/Lng) für
+Events ist als Datenbankfeld vorbereitet, aber noch nicht an ein Geocoding aus
+dem Adressfeld angebunden.

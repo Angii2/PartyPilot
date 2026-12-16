@@ -64,7 +64,7 @@ export class AnthropicAiProvider implements AiProvider {
   private readonly model: string;
   private readonly fallback = new MockAiProvider();
 
-  constructor(apiKey: string, model = "claude-sonnet-5") {
+  constructor(apiKey: string, model = "claude-sonnet-5-5") {
     this.apiKey = apiKey;
     this.model = model;
   }
