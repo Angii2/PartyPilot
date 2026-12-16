@@ -4,6 +4,7 @@ import { EVENT_TYPES } from "@/lib/events/eventTypes";
 import { OctivoLogo } from "@/components/brand/octivo-logo";
 import { OctivoMark } from "@/components/brand/octivo-mark";
 import { LegalLinks } from "@/components/legal/legal-links";
+import { isDemoEnabled } from "@/lib/demo/data";
 
 const PILLARS = [
   {
@@ -69,6 +70,13 @@ export default function LandingPage() {
                 Ich habe schon ein Konto
               </Button>
             </Link>
+            {isDemoEnabled() && (
+              <Link href="/demo">
+                <Button size="lg" variant="ghost">
+                  Demo ansehen
+                </Button>
+              </Link>
+            )}
           </div>
           <p className="mt-4 text-sm text-ink/50">
             Sag uns, was du feiern möchtest – Party Pilot hilft dir beim Rest.

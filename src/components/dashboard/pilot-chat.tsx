@@ -5,7 +5,7 @@ import { ExternalLink, Globe, Send, X } from "lucide-react";
 import { Okti } from "@/components/brand/okti";
 import { cn } from "@/lib/utils";
 import { OKTI_NAME, looksLikeWebQuestion } from "@/lib/ai/pilot";
-import type { ChatMessage, PilotSource } from "@/lib/ai/types";
+import type { ChatMessage, PilotChatAnswer, PilotSource } from "@/lib/ai/types";
 import { askPilotAction } from "@/app/dashboard/[eventId]/chat-actions";
 
 interface UiMessage extends ChatMessage {
@@ -39,10 +39,13 @@ export function PilotChat({
   eventId,
   variant = "inline",
   onClose,
+  ask,
 }: {
   eventId: string;
   variant?: "inline" | "panel";
   onClose?: () => void;
+  /** Demo mode: answer with sample data instead of a real event. */
+  ask?: (question: string, history: ChatMessage[]) => Promise<PilotChatAnswer>;
 }) {
   const [messages, setMessages] = useState<UiMessage[]>([GREETING]);
   const [input, setInput] = useState("");
@@ -84,7 +87,7 @@ export function PilotChat({
     setPendingWeb(looksLikeWebQuestion(question));
     startTransition(async () => {
       try {
-        const res = await askPilotAction(eventId, question, history);
+        const res = await (ask ? ask(question, history) : askPilotAction(eventId, question, history));
         setMessages((prev) => [...prev, { role: "assistant", content: res.answer, sources: res.sources, web: res.usedWebSearch }]);
       } catch {
         setMessages((prev) => [

@@ -8,7 +8,18 @@ import { cn } from "@/lib/utils";
 import { formatCents, type WishlistSummary, type WishView } from "@/lib/wishlist";
 import { releaseWishAction, reserveWishAction } from "./actions";
 
-export function GuestWishlist({ token, summary }: { token: string; summary: WishlistSummary }) {
+export function GuestWishlist({
+  token,
+  summary,
+  onReserve,
+  onRelease,
+}: {
+  token: string;
+  summary: WishlistSummary;
+  /** Demo mode: keep reservations in local state instead of the database. */
+  onReserve?: (itemId: string, amount?: string) => Promise<{ ok: boolean; message?: string }>;
+  onRelease?: (itemId: string) => Promise<void>;
+}) {
   const [isPending, startTransition] = useTransition();
   const [message, setMessage] = useState<string | null>(null);
   const [celebrate, setCelebrate] = useState(0);
@@ -19,7 +30,7 @@ export function GuestWishlist({ token, summary }: { token: string; summary: Wish
   function reserve(item: WishView, amount?: string) {
     setMessage(null);
     startTransition(async () => {
-      const res = await reserveWishAction(token, item.id, amount);
+      const res = await (onReserve ? onReserve(item.id, amount) : reserveWishAction(token, item.id, amount));
       if (res.ok) setCelebrate((n) => n + 1);
       else setMessage(res.message ?? "Das hat leider nicht geklappt.");
     });
@@ -44,7 +55,7 @@ export function GuestWishlist({ token, summary }: { token: string; summary: Wish
 
       <ul className="space-y-3">
         {summary.items.map((w) => (
-          <WishRow key={w.id} wish={w} disabled={isPending} onReserve={reserve} onRelease={() => startTransition(() => releaseWishAction(token, w.id))} />
+          <WishRow key={w.id} wish={w} disabled={isPending} onReserve={reserve} onRelease={() => startTransition(() => (onRelease ? onRelease(w.id) : releaseWishAction(token, w.id)))} />
         ))}
       </ul>
     </Card>

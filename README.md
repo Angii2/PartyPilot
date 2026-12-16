@@ -51,6 +51,15 @@ schwebender Button „Frag Okti“ auf allen anderen Dashboard-Seiten (am Handy
 - Die Regeln dafür liegen als reine Funktionen in `src/lib/ai/pilot.ts` und
   sind in `tests/pilot.test.ts` getestet.
 
+## Demo-Modus
+
+Unter `/demo` läuft die App mit Beispieldaten – ohne Anmeldung und ohne
+Datenbank: Übersicht mit Okti, Wunschliste für Gastgeber, Assistent und die
+Gästeseite in allen sechs Looks (Story, Countdown, Zusage, Reservieren).
+Nichts wird gespeichert. Standardmäßig überall an außer in der
+Vercel-Production; mit `DEMO_MODE=on|off` erzwingbar. Okti nutzt in der Demo
+den eingestellten KI-Provider (mit `ANTHROPIC_API_KEY` inkl. Websuche).
+
 ## Datenschutz (DSGVO)
 
 - **Impressum** (`/impressum`) und **Datenschutzerklärung** (`/datenschutz`)

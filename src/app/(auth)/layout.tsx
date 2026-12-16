@@ -2,6 +2,7 @@ import { Check } from "lucide-react";
 import { OctivoLogo } from "@/components/brand/octivo-logo";
 import { OctivoAssistantAvatar } from "@/components/brand/octivo-assistant-avatar";
 import { LegalLinks } from "@/components/legal/legal-links";
+import { isDemoEnabled } from "@/lib/demo/data";
 
 const HIGHLIGHTS = [
   "Ein paar Fragen beantworten – die KI erstellt deinen Plan",
@@ -45,6 +46,14 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           </a>
           .
         </p>
+        {isDemoEnabled() && (
+          <a
+            href="/demo"
+            className="mt-4 rounded-full border border-black/10 bg-white px-4 py-2 text-sm font-medium text-ink/70 shadow-soft hover:bg-white/70"
+          >
+            Ohne Anmeldung ausprobieren: Demo öffnen →
+          </a>
+        )}
         <LegalLinks className="mt-3 text-ink/40" />
       </div>
     </div>

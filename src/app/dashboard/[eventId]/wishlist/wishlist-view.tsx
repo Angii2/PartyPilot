@@ -16,12 +16,24 @@ export function WishlistView({
   summary,
   surprise,
   visibleToGuests,
+  handlers,
 }: {
   eventId: string;
   summary: WishlistSummary;
   surprise: boolean;
   visibleToGuests: boolean;
+  /** Demo mode: replaces the server actions with local state updates. */
+  handlers?: {
+    add: (formData: FormData) => Promise<void>;
+    remove: (itemId: string) => Promise<void>;
+    clear: (itemId: string) => Promise<void>;
+    setSurprise: (enabled: boolean) => Promise<void>;
+  };
 }) {
+  const add = handlers?.add ?? ((fd: FormData) => addWishAction(eventId, fd));
+  const remove = handlers?.remove ?? ((id: string) => deleteWishAction(eventId, id));
+  const clear = handlers?.clear ?? ((id: string) => clearReservationsAction(eventId, id));
+  const setSurprise = handlers?.setSurprise ?? ((on: boolean) => setSurpriseModeAction(eventId, on));
   const [isPending, startTransition] = useTransition();
   const formRef = useRef<HTMLFormElement>(null);
   const percent = summary.total ? Math.round((summary.taken / summary.total) * 100) : 0;
@@ -42,7 +54,7 @@ export function WishlistView({
                 type="checkbox"
                 checked={surprise}
                 disabled={isPending}
-                onChange={(e) => startTransition(() => setSurpriseModeAction(eventId, e.target.checked))}
+                onChange={(e) => startTransition(() => setSurprise(e.target.checked))}
                 className="h-4 w-4 rounded border-black/20"
               />
               Überraschungs-Modus
@@ -102,7 +114,7 @@ export function WishlistView({
                           disabled={isPending}
                           onClick={() => {
                             if (confirm("Reservierung wirklich aufheben? Der Wunsch ist danach wieder frei.")) {
-                              startTransition(() => clearReservationsAction(eventId, w.id));
+                              startTransition(() => clear(w.id));
                             }
                           }}
                           className="flex h-9 w-9 items-center justify-center rounded-xl2 text-ink/40 hover:bg-black/5 hover:text-ink"
@@ -115,7 +127,7 @@ export function WishlistView({
                         aria-label={`${w.title} löschen`}
                         disabled={isPending}
                         onClick={() => {
-                          if (confirm("Wunsch löschen?")) startTransition(() => deleteWishAction(eventId, w.id));
+                          if (confirm("Wunsch löschen?")) startTransition(() => remove(w.id));
                         }}
                         className="flex h-9 w-9 items-center justify-center rounded-xl2 text-ink/40 hover:bg-red-50 hover:text-red-600"
                       >
@@ -141,7 +153,7 @@ export function WishlistView({
             className="space-y-3"
             action={(formData) =>
               startTransition(async () => {
-                await addWishAction(eventId, formData);
+                await add(formData);
                 formRef.current?.reset();
               })
             }

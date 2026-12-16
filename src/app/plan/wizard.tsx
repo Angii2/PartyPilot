@@ -24,7 +24,7 @@ interface GeneratedQ {
   options?: string[];
 }
 
-export function PlanWizard() {
+export function PlanWizard({ onSubmit }: { onSubmit?: () => Promise<void> } = {}) {
   const [step, setStep] = useState<Step>("select");
   const [eventType, setEventType] = useState<EventType | null>(null);
   const [customDescription, setCustomDescription] = useState("");
@@ -71,6 +71,7 @@ export function PlanWizard() {
   function submit() {
     if (!eventType) return;
     startTransition(async () => {
+      if (onSubmit) return onSubmit();
       await createEventAction({
         eventType,
         customLabel: eventType === "sonstiges" ? customDescription : undefined,

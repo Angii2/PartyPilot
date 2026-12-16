@@ -13,7 +13,7 @@ function supabaseConfigured(): boolean {
 }
 
 const NOT_CONFIGURED =
-  "Die Anmeldung ist auf dieser Umgebung noch nicht eingerichtet: NEXT_PUBLIC_SUPABASE_URL und NEXT_PUBLIC_SUPABASE_ANON_KEY fehlen in Vercel.";
+  "Die Anmeldung ist auf dieser Umgebung noch nicht eingerichtet: NEXT_PUBLIC_SUPABASE_URL und NEXT_PUBLIC_SUPABASE_ANON_KEY fehlen in Vercel. Zum Ausprobieren gibt es die Demo unter /demo.";
 
 /** Turns Supabase auth errors into messages a host can act on. */
 function authMessage(error: { code?: string; message: string; status?: number }): string {

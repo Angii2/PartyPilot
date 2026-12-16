@@ -12,10 +12,13 @@ export function RsvpForm({
   token,
   plusOneAllowed,
   existing,
+  onSubmit,
 }: {
   token: string;
   plusOneAllowed: boolean;
   existing: RsvpResponseRow | null;
+  /** Demo mode: handle the form locally instead of saving it. */
+  onSubmit?: (formData: FormData) => Promise<void>;
 }) {
   const [attending, setAttending] = useState<"yes" | "no" | null>(
     existing?.attending === true ? "yes" : existing?.attending === false ? "no" : null
@@ -36,7 +39,7 @@ export function RsvpForm({
           const formData = new FormData(e.currentTarget);
           formData.set("attending", attending ?? "");
           startTransition(async () => {
-            await submitRsvpAction(token, formData);
+            await (onSubmit ? onSubmit(formData) : submitRsvpAction(token, formData));
             setSaved(true);
             setTimeout(() => setSaved(false), 2500);
           });
