@@ -1,5 +1,6 @@
 import { Sidebar } from "@/components/dashboard/sidebar";
 import { BottomNav } from "@/components/dashboard/bottom-nav";
+import { PilotChatLauncher } from "@/components/dashboard/pilot-chat-launcher";
 
 export default async function DashboardLayout({
   children,
@@ -17,6 +18,7 @@ export default async function DashboardLayout({
         <div className="mx-auto w-full max-w-5xl xl:max-w-6xl 2xl:max-w-7xl">{children}</div>
       </main>
       <BottomNav eventId={eventId} />
+      <PilotChatLauncher eventId={eventId} />
     </div>
   );
 }

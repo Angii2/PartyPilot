@@ -79,6 +79,19 @@ const config: Config = {
           "0%, 100%": { transform: "translateY(0)" },
           "50%": { transform: "translateY(-3px)" },
         },
+        "okti-bob": {
+          "0%, 100%": { transform: "translateY(0)" },
+          "50%": { transform: "translateY(-4%)" },
+        },
+        "okti-wiggle": {
+          "0%, 100%": { transform: "rotate(0deg) scaleY(1)" },
+          "25%": { transform: "rotate(-4deg) scaleY(0.96)" },
+          "75%": { transform: "rotate(4deg) scaleY(1.04)" },
+        },
+        "okti-pop": {
+          "0%": { opacity: "0", transform: "translateY(12px) scale(0.96)" },
+          "100%": { opacity: "1", transform: "translateY(0) scale(1)" },
+        },
         "octivo-pulse": {
           "0%, 100%": { opacity: "1", transform: "scale(1)" },
           "50%": { opacity: "0.55", transform: "scale(0.92)" },
@@ -87,6 +100,9 @@ const config: Config = {
       animation: {
         "octivo-float": "octivo-float 3.2s ease-in-out infinite",
         "octivo-pulse": "octivo-pulse 1s ease-in-out infinite",
+        "okti-bob": "okti-bob 3.4s ease-in-out infinite",
+        "okti-wiggle": "okti-wiggle 0.7s ease-in-out infinite",
+        "okti-pop": "okti-pop 0.25s ease-out both",
       },
     },
   },

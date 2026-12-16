@@ -1,5 +1,5 @@
 import "server-only";
-import type { AiProvider, ChatMessage, EventContext } from "./types";
+import type { AiProvider, ChatMessage, EventContext, EventStatusSnapshot } from "./types";
 import { MockAiProvider } from "./providers/mockProvider";
 import { AnthropicAiProvider } from "./providers/anthropicProvider";
 import type { EventRow } from "@/types/database";
@@ -57,5 +57,8 @@ export const AiPlannerService = {
   },
   generateEventQuestions(ctx: Pick<EventContext, "eventType" | "answers">, freeTextDescription: string) {
     return getProvider().generateEventQuestions(ctx, freeTextDescription);
+  },
+  chatWithPilot(ctx: EventContext, status: EventStatusSnapshot, question: string, history: ChatMessage[] = []) {
+    return getProvider().chatWithPilot(ctx, status, question, history);
   },
 };

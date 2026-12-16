@@ -30,6 +30,26 @@ App-Icons (`src/app/icon.png`, `src/app/apple-icon.png`) erzeugt.
 Die Komponenten heißen intern noch `Octivo…`, damit bestehende Importe
 funktionieren; sichtbar ist überall „Party Pilot“.
 
+## Okti – der Chatbot
+
+Okti ist ein Oktopus mit Pilotenbrille (`src/components/brand/okti.tsx`) und
+der Chatbot der App. Er sitzt als Chat auf der Dashboard-Übersicht und als
+schwebender Button „Frag Okti“ auf allen anderen Dashboard-Seiten (am Handy
+öffnet er sich bildschirmfüllend).
+
+- **Status-Fragen** („Wer hat zugesagt?“, „Welche Aufgaben sind offen?“,
+  „Wie steht das Budget?“, „Gibt es Allergien?“): Vor jeder Antwort lädt
+  `getEventStatusSnapshot` (`src/lib/data/eventStatus.ts`) Gäste, Aufgaben,
+  Budget, Essen und Musik frisch mit der Session des Gastgebers (RLS).
+- **Web-Fragen** (Öffnungszeiten, Adressen, Telefonnummern, Wetter …): Mit
+  `AI_PROVIDER=anthropic` bekommt Claude das Web-Search-Tool
+  (`web_search_20250305`, max. 3 Suchen pro Frage, Standort Österreich). Die
+  zitierten Seiten erscheinen als klickbare Quellen unter der Antwort.
+- **Ohne API-Key** beantwortet der Mock-Provider Status-Fragen direkt aus
+  den Daten und erklärt bei Web-Fragen, dass die Websuche nicht verbunden ist.
+- Die Regeln dafür liegen als reine Funktionen in `src/lib/ai/pilot.ts` und
+  sind in `tests/pilot.test.ts` getestet.
+
 ## Tech-Stack
 
 - **Next.js 14** (App Router, Server Actions, TypeScript)

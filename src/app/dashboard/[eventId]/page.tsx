@@ -4,7 +4,7 @@ import { getEventForHost } from "@/lib/data/events";
 import { getDashboardOverview } from "@/lib/data/overview";
 import { EventHeader } from "@/components/dashboard/event-header";
 import { StatCard } from "@/components/dashboard/stat-card";
-import { AiAssistant } from "@/components/dashboard/ai-assistant";
+import { PilotChat } from "@/components/dashboard/pilot-chat";
 import { RecommendationsList } from "@/components/dashboard/recommendations-list";
 import { OctivoTip } from "@/components/dashboard/octivo-tip";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
@@ -149,7 +149,7 @@ export default async function DashboardOverviewPage({
         </div>
 
         <div className="min-w-0 lg:sticky lg:top-10 lg:col-span-2 lg:self-start">
-          <AiAssistant eventId={eventId} />
+          <PilotChat eventId={eventId} variant="inline" />
         </div>
       </div>
     </div>

@@ -8,6 +8,8 @@ import type {
   ShoppingListItem,
   TaskSuggestion,
 } from "../types";
+import type { EventStatusSnapshot, PilotChatAnswer } from "../types";
+import { answerStatusQuestionLocally, looksLikeWebQuestion } from "../pilot";
 
 /**
  * Deterministic, rule-based stand-in for a real LLM provider. It never
@@ -263,5 +265,24 @@ export class MockAiProvider implements AiProvider {
     questions.push({ question: "Gibt es Allergien oder besondere Ernährungswünsche?", type: "text" });
 
     return questions;
+  }
+
+  async chatWithPilot(
+    ctx: EventContext,
+    status: EventStatusSnapshot,
+    question: string,
+    history: ChatMessage[]
+  ): Promise<PilotChatAnswer> {
+    const fromStatus = answerStatusQuestionLocally(status, question);
+    if (fromStatus) return { answer: fromStatus, sources: [], usedWebSearch: false };
+    if (looksLikeWebQuestion(question)) {
+      return {
+        answer:
+          "Dafür müsste ich im Internet nachsehen – die Websuche ist aber noch nicht verbunden. Sobald AI_PROVIDER=anthropic und ein ANTHROPIC_API_KEY hinterlegt sind, suche ich dir z. B. Öffnungszeiten oder Kontaktdaten heraus.",
+        sources: [],
+        usedWebSearch: false,
+      };
+    }
+    return { answer: await this.answerEventQuestion(ctx, question, history), sources: [], usedWebSearch: false };
   }
 }
