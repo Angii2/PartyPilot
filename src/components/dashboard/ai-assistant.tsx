@@ -48,7 +48,7 @@ export function AiAssistant({ eventId }: { eventId: string }) {
         </div>
       </CardHeader>
 
-      <div ref={scrollRef} className="mb-3 flex max-h-72 flex-1 flex-col gap-2 overflow-y-auto pr-1">
+      <div ref={scrollRef} className="mb-3 flex max-h-72 flex-1 flex-col gap-2 overflow-y-auto pr-1 lg:max-h-[min(28rem,55vh)]">
         {messages.map((m, i) => (
           <div
             key={i}

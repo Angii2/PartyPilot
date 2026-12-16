@@ -24,8 +24,8 @@ export function StatCard({
         </div>
         <dl className="grid grid-cols-2 gap-y-2">
           {rows.map((row) => (
-            <div key={row.label}>
-              <dd className="font-display text-xl font-semibold text-ink">{row.value}</dd>
+            <div key={row.label} className="min-w-0">
+              <dd className="break-words font-display text-xl font-semibold text-ink">{row.value}</dd>
               <dt className="text-xs text-ink/50">{row.label}</dt>
             </div>
           ))}

@@ -50,7 +50,7 @@ export default function LandingPage() {
           <span className="mb-6 inline-flex items-center gap-2 rounded-full bg-octivo-100 px-4 py-1.5 text-sm font-medium text-octivo-700">
             Plan smart with Party Pilot.
           </span>
-          <h1 className="font-display text-4xl font-semibold leading-tight text-ink sm:text-5xl">
+          <h1 className="font-display text-4xl font-semibold leading-tight text-ink sm:text-5xl lg:text-6xl">
             Deine Feier. Dein Plan.
             <br />
             Alles an einem Ort.
@@ -96,14 +96,14 @@ export default function LandingPage() {
           <h2 className="mb-8 text-center font-display text-2xl font-semibold text-ink">
             Welche Feier möchtest du planen?
           </h2>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-5">
             {EVENT_TYPES.map((t) => (
               <div
                 key={t.type}
                 className="flex flex-col items-center gap-2 rounded-3xl bg-white p-6 text-center shadow-soft transition hover:shadow-lift"
               >
                 <span className="text-3xl">{t.emoji}</span>
-                <span className="font-medium text-ink">{t.label}</span>
+                <span className="max-w-full hyphens-auto break-words font-medium text-ink">{t.label}</span>
                 <span className="text-xs text-ink/50">{t.description}</span>
               </div>
             ))}

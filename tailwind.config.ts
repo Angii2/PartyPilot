@@ -47,6 +47,11 @@ const config: Config = {
           700: "#0F4A41",
         },
       },
+      // Icons use h-4.5 / w-4.5; Tailwind has no 4.5 step by default, so
+      // without this they silently fell back to lucide's 24px default.
+      spacing: {
+        "4.5": "1.125rem",
+      },
       fontFamily: {
         display: ["var(--font-display)", "system-ui", "sans-serif"],
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],

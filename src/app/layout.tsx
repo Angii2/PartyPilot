@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter } from "next/font/google";
 import "./globals.css";
 
@@ -17,6 +17,12 @@ export const metadata: Metadata = {
   title: "Party Pilot – Plan smart with Party Pilot.",
   description:
     "Party Pilot ist dein persönlicher KI-Planer für private Feiern: Kindergeburtstage, Erwachsenengeburtstage, Taufen und Partys – mit intelligenter Unterstützung und einem eigenen Bereich für deine Gäste.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#FBF8F3",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

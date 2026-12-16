@@ -13,8 +13,8 @@ export default async function DashboardLayout({
   return (
     <div className="flex min-h-screen bg-cream">
       <Sidebar eventId={eventId} />
-      <main className="flex-1 px-5 py-8 pb-24 sm:px-8 lg:pb-8">
-        <div className="mx-auto max-w-5xl">{children}</div>
+      <main className="min-w-0 flex-1 px-5 py-8 pb-24 sm:px-8 lg:px-10 lg:py-10 xl:px-12">
+        <div className="mx-auto w-full max-w-5xl xl:max-w-6xl 2xl:max-w-7xl">{children}</div>
       </main>
       <BottomNav eventId={eventId} />
     </div>

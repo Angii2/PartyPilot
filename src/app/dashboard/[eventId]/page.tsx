@@ -103,7 +103,7 @@ export default async function DashboardOverviewPage({
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
-        <div className="space-y-6 lg:col-span-3">
+        <div className="min-w-0 space-y-6 lg:col-span-3">
           <Card>
             <CardHeader>
               <CardTitle>Noch zu erledigen</CardTitle>
@@ -148,7 +148,7 @@ export default async function DashboardOverviewPage({
           </Card>
         </div>
 
-        <div className="lg:col-span-2">
+        <div className="min-w-0 lg:sticky lg:top-10 lg:col-span-2 lg:self-start">
           <AiAssistant eventId={eventId} />
         </div>
       </div>

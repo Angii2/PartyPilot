@@ -32,16 +32,18 @@ export default async function GuestPage({ params }: { params: Promise<{ token: s
   const showPhotoUpload = settings?.guest_can_upload_photos ?? true;
 
   return (
-    <div className="min-h-screen bg-cream px-4 py-10 sm:px-6">
-      <div className="mx-auto max-w-2xl">
-        <div className="mb-8 flex flex-col items-center text-center">
+    <div className="min-h-screen bg-cream px-4 py-10 sm:px-6 lg:px-10 lg:py-14">
+      {/* Phones: one centred column. Desktop: the invitation stays pinned on the
+          left while RSVP, songs, tasks and photos scroll on the right. */}
+      <div className="mx-auto max-w-2xl lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-10 xl:gap-14">
+        <div className="mb-8 flex flex-col items-center text-center lg:sticky lg:top-10 lg:mb-0 lg:items-start lg:rounded-3xl lg:border lg:border-black/[0.04] lg:bg-white lg:p-8 lg:text-left lg:shadow-card">
           <OctivoLogo size="sm" className="mb-4" />
           <span className="text-sm font-medium text-coral-600">
             {typeDef.emoji} {event.custom_type_label ?? typeDef.label}
           </span>
-          <h1 className="mt-1 font-display text-3xl font-semibold text-ink">{event.title}</h1>
+          <h1 className="mt-1 break-words font-display text-3xl font-semibold text-ink lg:text-4xl">{event.title}</h1>
           <p className="mt-2 text-ink/60">Hallo {guest.name}, schön dass du dabei bist!</p>
-          <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-ink/50">
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-ink/50 lg:flex-col lg:items-start lg:gap-y-2">
             <span className="flex items-center gap-1.5">
               <CalendarDays className="h-4 w-4" /> {formatDateLong(event.date)}
               {event.start_time ? ` · ${event.start_time.slice(0, 5)} Uhr` : ""}
@@ -54,7 +56,7 @@ export default async function GuestPage({ params }: { params: Promise<{ token: s
           </div>
         </div>
 
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           <RsvpForm token={token} plusOneAllowed={guest.plus_one_allowed} existing={rsvp ?? null} />
           {showSongs && <SongForm token={token} />}
           {showTasks && tasks && tasks.length > 0 && (
@@ -80,9 +82,9 @@ export default async function GuestPage({ params }: { params: Promise<{ token: s
             </Card>
           )}
         </div>
-
-        <p className="mt-10 text-center text-xs text-ink/30">Geplant mit 🐙 Party Pilot</p>
       </div>
+
+      <p className="mt-10 text-center text-xs text-ink/30">Geplant mit 🐙 Party Pilot</p>
     </div>
   );
 }
