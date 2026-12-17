@@ -147,3 +147,28 @@ export const EVENT_TYPE_QUESTIONS: Record<EventType, QuestionDef[]> = {
 export function getQuestionsForEventType(type: EventType): QuestionDef[] {
   return [...GENERAL_QUESTIONS, ...EVENT_TYPE_QUESTIONS[type]];
 }
+
+/**
+ * Occasions offered right now. Party Pilot starts with birthdays only; the
+ * other occasions stay in the code and come back by setting
+ * NEXT_PUBLIC_EVENT_TYPES (comma-separated, e.g. "kindergeburtstag,erwachsenengeburtstag,taufe").
+ * Events created earlier keep working whatever this says.
+ */
+const DEFAULT_ACTIVE: EventType[] = ["kindergeburtstag", "erwachsenengeburtstag"];
+
+export const ACTIVE_EVENT_TYPE_KEYS: EventType[] = (() => {
+  const raw = process.env.NEXT_PUBLIC_EVENT_TYPES;
+  if (!raw) return DEFAULT_ACTIVE;
+  const known = new Set(EVENT_TYPES.map((t) => t.type));
+  const list = raw
+    .split(",")
+    .map((s) => s.trim())
+    .filter((s): s is EventType => known.has(s as EventType));
+  return list.length > 0 ? list : DEFAULT_ACTIVE;
+})();
+
+export const ACTIVE_EVENT_TYPES: EventTypeDef[] = EVENT_TYPES.filter((t) => ACTIVE_EVENT_TYPE_KEYS.includes(t.type));
+
+export function isActiveEventType(type: EventType): boolean {
+  return ACTIVE_EVENT_TYPE_KEYS.includes(type);
+}

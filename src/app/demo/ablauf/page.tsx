@@ -5,7 +5,7 @@ import { getOccasion } from "@/lib/events/occasions";
 import type { EventSettingsRow } from "@/types/database";
 
 export default async function DemoInfoPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const type = demoTypeFrom((await searchParams).typ, "hochzeit");
+  const type = demoTypeFrom((await searchParams).typ, "kindergeburtstag");
   const { info } = demoGuestInfo(type);
   const m = getOccasion(type).modules;
   const settings: EventSettingsRow = {

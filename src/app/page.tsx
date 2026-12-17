@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { EVENT_TYPES } from "@/lib/events/eventTypes";
+import { ACTIVE_EVENT_TYPES } from "@/lib/events/eventTypes";
 import { OctivoLogo } from "@/components/brand/octivo-logo";
 import { OctivoMark } from "@/components/brand/octivo-mark";
 import { LegalLinks } from "@/components/legal/legal-links";
@@ -58,7 +58,7 @@ export default function LandingPage() {
             Alles an einem Ort.
           </h1>
           <p className="mt-6 max-w-2xl text-lg text-ink/70">
-            Party Pilot hilft dir, Geburtstage, Hochzeiten, Taufen und private Feiern einfach zu planen – mit
+            Party Pilot hilft dir, Geburtstage einfach zu planen – vom Kindergeburtstag bis zum runden Geburtstag – mit
             intelligenter Unterstützung und einem eigenen Bereich für deine Gäste.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -105,8 +105,8 @@ export default function LandingPage() {
           <h2 className="mb-8 text-center font-display text-2xl font-semibold text-ink">
             Welche Feier möchtest du planen?
           </h2>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-6">
-            {EVENT_TYPES.map((t) => (
+          <div className="mx-auto grid max-w-xl grid-cols-2 gap-4">
+            {ACTIVE_EVENT_TYPES.map((t) => (
               <div
                 key={t.type}
                 className="flex flex-col items-center gap-2 rounded-3xl bg-white p-6 text-center shadow-soft transition hover:shadow-lift"

@@ -9,6 +9,7 @@ import {
   EVENT_TYPE_QUESTIONS,
   getEventTypeDef,
   type QuestionDef,
+  isActiveEventType,
 } from "@/lib/events/eventTypes";
 import type { EventType } from "@/types/database";
 import { slugify } from "@/lib/utils";
@@ -46,6 +47,10 @@ export async function createEventAction(input: CreateEventInput) {
 
   if (!user) {
     redirect("/login?redirect=/plan");
+  }
+
+  if (!isActiveEventType(input.eventType)) {
+    throw new Error("Dieser Anlass ist derzeit nicht verfügbar.");
   }
 
   const typeDef = getEventTypeDef(input.eventType);

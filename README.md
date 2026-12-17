@@ -56,6 +56,11 @@ schwebender Button „Frag Okti“ auf allen anderen Dashboard-Seiten (am Handy
 
 ## Anlässe – was wozu gehört
 
+**Aktuell nur Geburtstage:** Beim Anlegen einer Feier, auf der Startseite und
+in der Demo gibt es nur Kindergeburtstag und Geburtstag. Die anderen Anlässe
+bleiben im Code und lassen sich über `NEXT_PUBLIC_EVENT_TYPES` wieder
+einschalten (z. B. `kindergeburtstag,erwachsenengeburtstag,taufe`).
+
 `src/lib/events/occasions.ts` legt pro Anlass fest, welche Bereiche es gibt
 („on“, „optional“, „off“). Daraus folgen Navigation, Kacheln, Gästeseite,
 Einstellungen, Startwerte einer neuen Feier, Okti und die

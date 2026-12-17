@@ -112,3 +112,13 @@ describe("plans per occasion", () => {
     expect(getQuestionsForEventType("taufe").some((q) => q.key === "music")).toBe(false);
   });
 });
+
+describe("birthdays only", () => {
+  it("offers only the two birthday occasions by default", async () => {
+    const { ACTIVE_EVENT_TYPE_KEYS, isActiveEventType } = await import("@/lib/events/eventTypes");
+    expect(ACTIVE_EVENT_TYPE_KEYS).toEqual(["kindergeburtstag", "erwachsenengeburtstag"]);
+    expect(isActiveEventType("hochzeit")).toBe(false);
+    const { DEMO_TYPES } = await import("@/lib/demo/data");
+    expect(DEMO_TYPES).toEqual(["kindergeburtstag", "erwachsenengeburtstag"]);
+  });
+});

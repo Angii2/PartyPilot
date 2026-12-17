@@ -1,3 +1,4 @@
+import { isActiveEventType } from "@/lib/events/eventTypes";
 import type { EventStatusSnapshot, EventContext } from "@/lib/ai/types";
 import type { EventType, WishlistItemRow, WishlistReservationRow } from "@/types/database";
 import { getOccasion, offers, VENDOR_LABELS, type VendorCategory } from "@/lib/events/occasions";
@@ -43,7 +44,8 @@ const BASE: Record<EventType, Omit<DemoEvent, "id" | "event_type" | "custom_type
   sonstiges: { title: "Omas 80er", start_time: "12:00:00", location: "Gasthaus am See", motto: null, forWhom: "Oma Rosi" },
 };
 
-export const DEMO_TYPES = Object.keys(BASE) as EventType[];
+/** Only the occasions offered right now (see ACTIVE_EVENT_TYPE_KEYS). */
+export const DEMO_TYPES = (Object.keys(BASE) as EventType[]).filter(isActiveEventType);
 
 export function demoEvent(type: EventType = "kindergeburtstag"): DemoEvent {
   return { id: `demo-${type}`, event_type: type, custom_type_label: null, date: inDays(40), ...BASE[type] };

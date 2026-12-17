@@ -4,7 +4,7 @@ import { demoEvent } from "@/lib/demo/data";
 import { formatDateLong } from "@/lib/utils";
 
 export default async function DemoVendorsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const type = demoTypeFrom((await searchParams).typ, "hochzeit");
+  const type = demoTypeFrom((await searchParams).typ, "kindergeburtstag");
   const event = demoEvent(type);
   return (
     <main className="mx-auto w-full max-w-5xl px-5 py-8 sm:px-8 lg:py-10 xl:max-w-6xl">

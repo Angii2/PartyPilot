@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/input";
 import { QuestionField } from "@/components/wizard/question-field";
 import { OctivoAssistantAvatar } from "@/components/brand/octivo-assistant-avatar";
 import {
-  EVENT_TYPES,
+  ACTIVE_EVENT_TYPES,
   EVENT_TYPE_QUESTIONS,
   GENERAL_QUESTIONS,
   getEventTypeDef,
@@ -87,9 +87,9 @@ export function PlanWizard({ onSubmit }: { onSubmit?: () => Promise<void> } = {}
         <h1 className="mb-2 font-display text-2xl font-semibold text-ink">
           Welche Feier möchtest du planen?
         </h1>
-        <p className="mb-8 text-ink/60">Wähle einen Anlass – der Rest passt sich automatisch an.</p>
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-          {EVENT_TYPES.map((t) => (
+        <p className="mb-8 text-ink/60">Party Pilot ist gerade für Geburtstage da – such dir aus, für wen gefeiert wird.</p>
+        <div className="grid max-w-xl grid-cols-2 gap-4">
+          {ACTIVE_EVENT_TYPES.map((t) => (
             <button
               key={t.type}
               onClick={() => selectType(t.type)}
