@@ -7,7 +7,6 @@ export interface EventTypeDef {
   description: string;
 }
 
-// Weddings are intentionally excluded from selection and marketing (spec §1).
 export const EVENT_TYPES: EventTypeDef[] = [
   {
     type: "kindergeburtstag",
@@ -20,6 +19,12 @@ export const EVENT_TYPES: EventTypeDef[] = [
     emoji: "🎉",
     label: "Erwachsenengeburtstag",
     description: "Der große Tag – von entspannt bis ausgelassen.",
+  },
+  {
+    type: "hochzeit",
+    emoji: "💍",
+    label: "Hochzeit",
+    description: "Trauung, Fest und alle Gäste im Blick.",
   },
   {
     type: "taufe",
@@ -42,7 +47,7 @@ export const EVENT_TYPES: EventTypeDef[] = [
 ];
 
 export function getEventTypeDef(type: EventType): EventTypeDef {
-  return EVENT_TYPES.find((t) => t.type === type) ?? EVENT_TYPES[4]!;
+  return EVENT_TYPES.find((t) => t.type === type) ?? EVENT_TYPES.find((t) => t.type === "sonstiges")!;
 }
 
 export type QuestionType = "text" | "number" | "select" | "multiselect" | "boolean" | "date" | "time";
@@ -93,14 +98,34 @@ export const EVENT_TYPE_QUESTIONS: Record<EventType, QuestionDef[]> = {
     { key: "special_wishes", label: "Besondere Wünsche", type: "text" },
   ],
   taufe: [
+    { key: "child_name", label: "Name des Täuflings", type: "text", placeholder: "z. B. Emil" },
+    { key: "church_location", label: "Kirche bzw. Pfarre", type: "text", placeholder: "z. B. Pfarrkirche St. Peter" },
+    { key: "registered", label: "Schon beim Pfarramt angemeldet?", type: "boolean", helpText: "Üblich ist etwa sechs Wochen vorher, inkl. Taufgespräch." },
+    { key: "godparents", label: "Paten", type: "text", placeholder: "z. B. Tante Julia" },
     { key: "adults_count", label: "Anzahl Erwachsene", type: "number" },
     { key: "kids_count", label: "Anzahl Kinder", type: "number" },
-    { key: "church_location", label: "Kirche / Location", type: "text" },
-    { key: "food", label: "Essen", type: "text" },
-    { key: "coffee_cake", label: "Kaffee & Kuchen", type: "text" },
-    { key: "decoration", label: "Dekoration", type: "text" },
-    { key: "music", label: "Musik", type: "text" },
+    { key: "celebration", label: "Feier danach", type: "select", options: ["Mittagessen im Gasthaus", "Kaffee & Tauftorte zu Hause", "Beides", "Keine Feier"] },
+    { key: "restaurant", label: "Gasthaus / Restaurant", type: "text", placeholder: "z. B. Gasthaus Zum Lindenbaum" },
+    { key: "baptism_cake", label: "Tauftorte", type: "text" },
     { key: "photographer", label: "Fotograf gewünscht?", type: "boolean" },
+    { key: "special_wishes", label: "Besondere Wünsche", type: "text" },
+  ],
+  hochzeit: [
+    { key: "couple_names", label: "Wer heiratet?", type: "text", required: true, placeholder: "z. B. Anna & Marco" },
+    { key: "ceremony_type", label: "Art der Trauung", type: "select", options: ["Standesamt", "Kirchlich", "Freie Trauung", "Standesamt + kirchlich/frei"] },
+    { key: "ceremony_location", label: "Ort der Trauung", type: "text", placeholder: "z. B. Standesamt Wien-Hietzing" },
+    { key: "location_detail", label: "Location für das Fest", type: "text" },
+    { key: "adults_count", label: "Anzahl Erwachsene", type: "number" },
+    { key: "kids_count", label: "Anzahl Kinder", type: "number" },
+    { key: "kids_invited", label: "Sind Kinder eingeladen?", type: "boolean" },
+    { key: "food", label: "Essen", type: "select", options: ["Menü", "Buffet", "Flying Dinner", "Noch offen"] },
+    { key: "cake", label: "Hochzeitstorte", type: "text" },
+    { key: "music", label: "Musik", type: "select", options: ["DJ", "Band", "Playlist", "Noch offen"] },
+    { key: "photographer", label: "Fotograf gewünscht?", type: "boolean" },
+    { key: "dresscode", label: "Dresscode", type: "text", placeholder: "z. B. festlich, Black Tie, sommerlich" },
+    { key: "seating_plan", label: "Sitzplan gewünscht?", type: "boolean" },
+    { key: "overnight_guests", label: "Brauchen Gäste eine Unterkunft?", type: "boolean" },
+    { key: "gifts", label: "Geschenke", type: "select", options: ["Geldgeschenk / Beitrag zur Hochzeitsreise", "Keine Geschenke", "Noch offen"] },
     { key: "special_wishes", label: "Besondere Wünsche", type: "text" },
   ],
   party: [
@@ -121,4 +146,29 @@ export const EVENT_TYPE_QUESTIONS: Record<EventType, QuestionDef[]> = {
 
 export function getQuestionsForEventType(type: EventType): QuestionDef[] {
   return [...GENERAL_QUESTIONS, ...EVENT_TYPE_QUESTIONS[type]];
+}
+
+/**
+ * Occasions offered right now. Party Pilot starts with birthdays only; the
+ * other occasions stay in the code and come back by setting
+ * NEXT_PUBLIC_EVENT_TYPES (comma-separated, e.g. "kindergeburtstag,erwachsenengeburtstag,taufe").
+ * Events created earlier keep working whatever this says.
+ */
+const DEFAULT_ACTIVE: EventType[] = ["kindergeburtstag", "erwachsenengeburtstag"];
+
+export const ACTIVE_EVENT_TYPE_KEYS: EventType[] = (() => {
+  const raw = process.env.NEXT_PUBLIC_EVENT_TYPES;
+  if (!raw) return DEFAULT_ACTIVE;
+  const known = new Set(EVENT_TYPES.map((t) => t.type));
+  const list = raw
+    .split(",")
+    .map((s) => s.trim())
+    .filter((s): s is EventType => known.has(s as EventType));
+  return list.length > 0 ? list : DEFAULT_ACTIVE;
+})();
+
+export const ACTIVE_EVENT_TYPES: EventTypeDef[] = EVENT_TYPES.filter((t) => ACTIVE_EVENT_TYPE_KEYS.includes(t.type));
+
+export function isActiveEventType(type: EventType): boolean {
+  return ACTIVE_EVENT_TYPE_KEYS.includes(type);
 }

@@ -117,7 +117,7 @@ export function GuestsView({ eventId, guests }: { eventId: string; guests: Guest
         {guests.length === 0 ? (
           <EmptyState
             title="Noch keine Gäste hinzugefügt"
-            description="Füge oben deinen ersten Gast hinzu – Octivo erzeugt dafür direkt einen persönlichen Link."
+            description="Füge oben deinen ersten Gast hinzu – Party Pilot erzeugt dafür direkt einen persönlichen Link."
           />
         ) : (
         <div className="overflow-x-auto">

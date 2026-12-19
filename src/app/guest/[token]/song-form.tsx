@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { addGuestSongWishAction } from "./actions";
 
-export function SongForm({ token }: { token: string }) {
+export function SongForm({ token, onSubmit }: { token: string; onSubmit?: (formData: FormData) => Promise<void> }) {
   const [isPending, startTransition] = useTransition();
   const [added, setAdded] = useState(false);
 
@@ -26,7 +26,7 @@ export function SongForm({ token }: { token: string }) {
           const form = e.currentTarget;
           const formData = new FormData(form);
           startTransition(async () => {
-            await addGuestSongWishAction(token, formData);
+            await (onSubmit ? onSubmit(formData) : addGuestSongWishAction(token, formData));
             form.reset();
             setAdded(true);
             setTimeout(() => setAdded(false), 2500);

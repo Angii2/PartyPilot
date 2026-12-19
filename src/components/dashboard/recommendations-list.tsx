@@ -18,7 +18,7 @@ export function RecommendationsList({ items }: { items: AiRecommendationRow[] })
     return (
       <EmptyState
         title="Noch keine Empfehlungen vorhanden"
-        description="Sie erscheinen automatisch, sobald Octivo deinen Plan erstellt hat."
+        description="Sie erscheinen automatisch, sobald Party Pilot deinen Plan erstellt hat."
       />
     );
   }

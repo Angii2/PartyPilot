@@ -12,15 +12,27 @@ export function RsvpForm({
   token,
   plusOneAllowed,
   existing,
+  onSubmit,
+  mealOptions = [],
+  askPickup = false,
+  isKidsParty = false,
 }: {
   token: string;
   plusOneAllowed: boolean;
   existing: RsvpResponseRow | null;
+  /** Wedding / christening: guests pick a menu when they accept. */
+  mealOptions?: string[];
+  /** Kids' party: parents leave a pick-up time and an emergency number. */
+  askPickup?: boolean;
+  isKidsParty?: boolean;
+  /** Demo mode: handle the form locally instead of saving it. */
+  onSubmit?: (formData: FormData) => Promise<void>;
 }) {
   const [attending, setAttending] = useState<"yes" | "no" | null>(
     existing?.attending === true ? "yes" : existing?.attending === false ? "no" : null
   );
   const [saved, setSaved] = useState(false);
+  const [allergies, setAllergies] = useState(existing?.allergies ?? "");
   const [isPending, startTransition] = useTransition();
 
   return (
@@ -35,7 +47,7 @@ export function RsvpForm({
           const formData = new FormData(e.currentTarget);
           formData.set("attending", attending ?? "");
           startTransition(async () => {
-            await submitRsvpAction(token, formData);
+            await (onSubmit ? onSubmit(formData) : submitRsvpAction(token, formData));
             setSaved(true);
             setTimeout(() => setSaved(false), 2500);
           });
@@ -72,13 +84,76 @@ export function RsvpForm({
           </div>
         )}
 
+        {attending === "yes" && mealOptions.length > 0 && (
+          <div>
+            <Label>Deine Menüwahl</Label>
+            <div className="flex flex-wrap gap-2">
+              {mealOptions.map((meal) => (
+                <label
+                  key={meal}
+                  className="flex cursor-pointer items-center gap-1.5 rounded-full border border-black/10 px-3.5 py-2 text-sm text-ink/70 has-[:checked]:border-coral-500 has-[:checked]:bg-coral-50 has-[:checked]:text-coral-700"
+                >
+                  <input
+                    type="radio"
+                    name="meal_choice"
+                    value={meal}
+                    defaultChecked={existing?.meal_choice === meal}
+                    className="sr-only"
+                  />
+                  {meal}
+                </label>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {attending === "yes" && askPickup && (
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <Label htmlFor="pickup_info">Wer holt ab und wann?</Label>
+              <Input id="pickup_info" name="pickup_info" defaultValue={existing?.pickup_info ?? ""} placeholder="Mama, 18:00" />
+            </div>
+            <div>
+              <Label htmlFor="emergency_contact">Notfallnummer</Label>
+              <Input
+                id="emergency_contact"
+                name="emergency_contact"
+                type="tel"
+                defaultValue={existing?.emergency_contact ?? ""}
+                placeholder="0664 …"
+              />
+            </div>
+            <p className="text-xs text-ink/45 sm:col-span-2">
+              Nur für den Gastgeber sichtbar und wird kurz nach der Feier automatisch gelöscht.
+            </p>
+          </div>
+        )}
+
         <div>
-          <Label htmlFor="food_preference">Essenswünsche</Label>
+          <Label htmlFor="food_preference">{isKidsParty ? "Isst dein Kind etwas nicht?" : "Essenswünsche"}</Label>
           <Input id="food_preference" name="food_preference" defaultValue={existing?.food_preference ?? ""} placeholder="z. B. vegetarisch" />
         </div>
         <div>
           <Label htmlFor="allergies">Allergien</Label>
-          <Input id="allergies" name="allergies" defaultValue={existing?.allergies ?? ""} placeholder="z. B. Nüsse" />
+          <Input
+            id="allergies"
+            name="allergies"
+            value={allergies}
+            onChange={(e) => setAllergies(e.target.value)}
+            placeholder="z. B. Nüsse"
+          />
+          {allergies.trim() && (
+            <label className="mt-2 flex items-start gap-2 text-xs text-ink/60">
+              <input type="checkbox" name="health_consent" required defaultChecked={!!existing?.allergies} className="mt-0.5 h-4 w-4 shrink-0 rounded border-black/20" />
+              <span>
+                Ich bin einverstanden, dass diese Angaben zu Allergien an den Gastgeber gehen, nur für die Planung des Essens
+                genutzt und kurz nach der Feier automatisch gelöscht werden.{" "}
+                <a href="/datenschutz" target="_blank" className="underline">
+                  Datenschutz
+                </a>
+              </span>
+            </label>
+          )}
         </div>
         <div>
           <Label htmlFor="message">Nachricht an den Gastgeber (optional)</Label>

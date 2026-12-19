@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Neue Feier – Assistent</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none} button,input{font-family:inherit;color:inherit}
+.wz{container-type:inline-size}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);min-height:100vh}
+.t,.t *{transition:background-color .6s ease,color .6s ease,border-color .6s ease,border-radius .6s ease,box-shadow .6s ease}
+.lift{cursor:pointer;transition:transform .18s ease,background-color .6s,border-radius .6s,box-shadow .3s}.lift:hover{transform:translateY(-3px)}.lift:active{transform:translateY(1px)}
+.fwd{animation:fwd .5s cubic-bezier(.2,.9,.25,1.15) both}.bwd{animation:bwd .5s cubic-bezier(.2,.9,.25,1.15) both}
+.stagger>*{animation:rise .45s cubic-bezier(.2,.9,.25,1.1) both}.stagger>*:nth-child(2){animation-delay:.05s}.stagger>*:nth-child(3){animation-delay:.1s}.stagger>*:nth-child(4){animation-delay:.15s}.stagger>*:nth-child(5){animation-delay:.2s}.stagger>*:nth-child(n+6){animation-delay:.25s}
+.bignum{animation:bounceIn .6s cubic-bezier(.2,.9,.25,1.5) both}
+.morph{animation:morph .7s ease both}.pop{animation:pop .35s cubic-bezier(.2,.9,.25,1.5) both}@keyframes pop{from{transform:scale(.3)}to{transform:scale(1)}}
+.draw path,.draw circle,.draw ellipse,.draw rect,.draw line{stroke-dasharray:900;stroke-dashoffset:900;animation:draw 1.8s ease forwards}
+.sway{animation:sway 5s ease-in-out infinite;transform-origin:50% 90%}.bob{animation:bob 4s ease-in-out infinite}.twinkle{animation:twinkle 1.8s ease-in-out infinite}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes twinkle{0%,100%{opacity:1}50%{opacity:.25}}
+.illus{position:absolute;top:84px;right:28px;width:230px;height:200px;pointer-events:none;animation:morph .8s ease both}
+.conf{position:absolute;top:-20px;width:12px;height:18px;border-radius:3px;animation:fall 2.8s cubic-bezier(.3,.6,.5,1) both}
+@keyframes fwd{from{opacity:0;transform:translateX(70px)}to{opacity:1;transform:none}}
+@keyframes bwd{from{opacity:0;transform:translateX(-70px)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes bounceIn{0%{opacity:0;transform:scale(.3) rotate(-16deg)}100%{opacity:1;transform:scale(1) rotate(-4deg)}}
+@keyframes morph{0%{opacity:0;filter:blur(8px);transform:scale(1.04)}100%{opacity:1;filter:none;transform:none}}
+@keyframes fall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(110vh) rotate(720deg)}}
+@container (max-width: 820px){.split{grid-template-columns:minmax(0,1fr)}.left{min-height:0!important;padding:20px 18px 22px!important}.bignum{font-size:80px!important}.lefttitle{font-size:32px!important}.right{padding:24px 18px 120px!important}.grid3{grid-template-columns:repeat(2,minmax(0,1fr))!important}.desk{display:none!important}.illus{top:74px!important;right:14px!important;width:110px!important;height:96px!important}}
+</style>
+</helmet>
+<div class="wz t" style="font-family: {{ th.body }}; color: {{ th.ink }}; background: {{ th.bg }}; min-height: 100vh; overflow-x: clip; position: relative">
+<div class="split">
+  <div class="left t" style="background: {{ panel }}; border-right: {{ th.border }}; padding: 32px 40px; display: flex; flex-direction: column; min-height: 100vh; box-sizing: border-box; position: relative; overflow: hidden">
+    <sc-if value="{{ il.neutral }}" hint-placeholder-val="{{ true }}">
+      <svg class="illus draw" viewBox="0 0 240 200" aria-hidden="true" fill="none" stroke="#1C1B1F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="58" y="46" width="124" height="118" rx="14"/><path d="M58 80h124M90 34v24M150 34v24"/>
+        <path d="M120 100l7 14 15 2-11 10 3 15-14-7-14 7 3-15-11-10 15-2z"/>
+        <path d="M30 60l6 6M36 60l-6 6M208 150l6 6M214 150l-6 6M200 40v10M195 45h10"/>
+      </svg>
+    </sc-if>
+    <sc-if value="{{ il.kids }}" hint-placeholder-val="{{ false }}">
+      <svg class="illus" viewBox="0 0 240 200" aria-hidden="true" stroke="#1A1423" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <g class="bob"><ellipse cx="78" cy="62" rx="30" ry="36" fill="#FF8FC7"/><path d="M73 98l5 6 5-6z" fill="#FF8FC7"/><path d="M78 104c-8 18 10 30 0 52" fill="none"/><path d="M66 46c4-8 10-10 14-10" fill="none" stroke="#FFFFFF" stroke-width="4"/></g>
+        <g class="bob" style="animation-delay: -1.3s"><ellipse cx="132" cy="48" rx="30" ry="36" fill="#7CC6FE"/><path d="M127 84l5 6 5-6z" fill="#7CC6FE"/><path d="M132 90c10 20-8 34 0 66" fill="none"/><path d="M120 32c4-8 10-10 14-10" fill="none" stroke="#FFFFFF" stroke-width="4"/></g>
+        <g class="bob" style="animation-delay: -2.4s"><ellipse cx="180" cy="80" rx="26" ry="31" fill="#FFD23F"/><path d="M176 111l4 5 4-5z" fill="#FFD23F"/><path d="M180 116c-6 14 6 22 0 40" fill="none"/></g>
+        <path d="M30 150l26-56 26 56z" fill="#B79CFF"/><circle cx="56" cy="92" r="7" fill="#FFD23F"/><path d="M38 132h36M46 114h20" fill="none"/>
+        <rect class="twinkle" x="200" y="30" width="10" height="10" rx="2" fill="#3DDC97" transform="rotate(20 205 35)"/><circle class="twinkle" cx="214" cy="140" r="5" fill="#FF5A36" style="animation-delay: -.8s"/><rect class="twinkle" x="104" y="150" width="9" height="9" rx="2" fill="#FF8FC7" style="animation-delay: -1.2s"/>
+      </svg>
+    </sc-if>
+    <sc-if value="{{ il.bday }}" hint-placeholder-val="{{ false }}">
+      <svg class="illus" viewBox="0 0 240 200" aria-hidden="true" fill="none" stroke="#15121D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <g class="bob"><ellipse cx="92" cy="58" rx="30" ry="36" fill="rgba(255,255,255,0.35)"/><path d="M87 94l5 6 5-6z"/><path d="M92 100c-10 18 12 34 2 64"/></g>
+        <g class="bob" style="animation-delay: -1.6s"><ellipse cx="148" cy="70" rx="28" ry="34" fill="#15121D"/><path d="M143 104l5 6 5-6z" fill="#15121D"/><path d="M148 110c10 16-10 30 0 54"/><path d="M136 54c3-7 9-10 13-10" stroke="#F6F2FF" stroke-width="3"/></g>
+        <path d="M30 120c14-10 10-26 26-30M200 150c-10-14 4-26-10-36" stroke-width="2"/>
+        <path class="twinkle" d="M196 36v20M186 46h20"/><path class="twinkle" style="animation-delay: -.9s" d="M40 40v12M34 46h12"/><path class="twinkle" style="animation-delay: -.4s" d="M206 96v10M201 101h10"/>
+      </svg>
+    </sc-if>
+    <sc-if value="{{ il.wedding }}" hint-placeholder-val="{{ false }}">
+      <svg class="illus draw" viewBox="0 0 240 200" aria-hidden="true" fill="none" stroke="#2E2723" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="98" cy="122" r="44"/><circle cx="98" cy="122" r="38" stroke-width="1"/>
+        <circle cx="146" cy="122" r="44"/><circle cx="146" cy="122" r="38" stroke-width="1"/>
+        <path d="M84 70l6-10h16l6 10-14 16z"/><path d="M84 70h28M92 70l6 16M104 70l-6 16"/>
+        <path d="M188 44c-10 14-10 30 0 44"/><path d="M188 56c-8-2-12-8-12-14 6 0 12 6 12 14zM188 72c8-2 12-8 12-14-6 0-12 6-12 14zM188 86c-7-1-11-6-11-11 5 0 10 4 11 11z"/>
+        <path class="twinkle" d="M50 52v10M45 57h10"/><path class="twinkle" style="animation-delay: -.7s" d="M206 120v8M202 124h8"/>
+      </svg>
+    </sc-if>
+    <sc-if value="{{ il.baptism }}" hint-placeholder-val="{{ false }}">
+      <svg class="illus draw" viewBox="0 0 240 200" aria-hidden="true" fill="none" stroke="#1F2A37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="120" cy="62" r="34" stroke="#3E6A8A" stroke-width="1" stroke-dasharray="3 6"/>
+        <path class="sway" d="M120 38c10 12 12 22 0 34-12-12-10-22 0-34z" fill="#F2E8D2"/>
+        <rect x="102" y="78" width="36" height="92" rx="6" fill="#FFFFFF"/><path d="M120 72v6"/><path d="M110 104l20 0M120 94v22" stroke="#3E6A8A"/>
+        <path d="M70 176h100"/><path d="M36 120c10-8 22-8 32 0M172 110c10-8 22-8 32 0"/>
+        <path d="M178 46c8-6 18-6 24 2-8 2-12 8-12 8-4-6-12-10-12-10z"/>
+      </svg>
+    </sc-if>
+    <sc-if value="{{ il.company }}" hint-placeholder-val="{{ false }}">
+      <svg class="illus draw" viewBox="0 0 240 200" aria-hidden="true" fill="none" stroke="#0F172A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <g transform="rotate(-14 90 110)"><path d="M72 50h36l-4 44c-1 10-8 16-14 16s-13-6-14-16z" fill="#FFFFFF"/><path d="M75 74h30" stroke="#1D4ED8"/><path d="M90 110v44M74 154h32"/></g>
+        <g transform="rotate(14 150 110)"><path d="M132 50h36l-4 44c-1 10-8 16-14 16s-13-6-14-16z" fill="#FFFFFF"/><path d="M135 74h30" stroke="#1D4ED8"/><path d="M150 110v44M134 154h32"/></g>
+        <path class="twinkle" d="M120 22v14M113 29h14"/><path d="M104 40l-6-8M136 40l6-8"/>
+        <path d="M30 176h180" stroke-width="1" stroke-dasharray="2 6"/>
+      </svg>
+    </sc-if>
+    <sc-if value="{{ il.other }}" hint-placeholder-val="{{ false }}">
+      <svg class="illus" viewBox="0 0 240 200" aria-hidden="true" stroke="#243127" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <g class="sway" style="transform-origin: 190px 46px"><circle cx="190" cy="46" r="20" fill="#FFFFFF"/><path d="M190 14v-8M190 86v-8M158 46h-8M230 46h-8M167 23l-5-5M218 74l-5-5M213 23l5-5M162 74l5-5" fill="none"/></g>
+        <path d="M14 70c60 50 150 50 212 6" fill="none"/>
+        <path d="M44 92l-6 14c4 6 12 6 16 0z" fill="#F4C95D"/><path d="M82 108l-5 15c5 5 13 4 16-2z" fill="#F29E6D"/><path d="M124 113l-2 15c6 4 13 2 15-4z" fill="#FFFFFF"/><path d="M166 104l1 15c6 3 13 0 14-6z" fill="#F4C95D"/><path d="M204 86l3 14c6 2 12-2 12-8z" fill="#F29E6D"/>
+        <path d="M30 176c20-30 40-30 60 0M120 176c14-24 34-24 48 0" fill="none"/><path d="M20 176h200" fill="none"/>
+      </svg>
+    </sc-if>
+    <div style="display: flex; justify-content: space-between; align-items: center; position: relative">
+      <a href="Main.dc.html" class="lift" aria-label="Assistent schließen" style="{{ iconBtn }}">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </a>
+      <div style="display: flex; gap: 6px">
+        <sc-for list="{{ dots }}" as="d" hint-placeholder-count="6"><span style="{{ d.style }}"></span></sc-for>
+      </div>
+    </div>
+    <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; padding-top: 16px; position: relative">
+      <sc-for list="{{ lefts }}" as="k" hint-placeholder-count="6"><sc-if value="{{ k.show }}" hint-placeholder-val="{{ false }}">
+        <div class="{{ k.anim }}">
+          <div class="bignum" style="{{ numStyle }}">{{ k.num }}</div>
+          <h1 class="lefttitle" style="{{ titleStyle }}">{{ k.title }}</h1>
+          <p class="desk" style="margin: 12px 0 0; font-size: 17px; font-weight: 500; max-width: 400px; line-height: 1.45">{{ k.sub }}</p>
+        </div>
+      </sc-if></sc-for>
+    </div>
+    <div class="desk" style="position: relative; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700">
+      <span style="{{ lookChip }}">{{ lookName }}</span>
+      <span style="font-weight: 500">{{ lookHint }}</span>
+    </div>
+  </div>
+
+  <div class="right" style="padding: 48px 56px 130px; box-sizing: border-box; position: relative">
+    <div style="max-width: 660px">
+      <sc-if value="{{ s1 }}" hint-placeholder-val="{{ true }}">
+        <div class="grid3 stagger {{ anim }}" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px">
+          <sc-for list="{{ occasions }}" as="o" hint-placeholder-count="6">
+            <button onClick="{{ o.pick }}" class="lift" style="{{ o.style }}">
+              <span style="display: flex; justify-content: space-between; align-items: flex-start">
+                <sc-if value="{{ o.iKids }}" hint-placeholder-val="{{ true }}"><svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 42l12-30 12 30z"/><circle cx="24" cy="9" r="3"/><path d="M16 32h16M20 22h8"/></svg></sc-if><sc-if value="{{ o.iBday }}" hint-placeholder-val="{{ false }}"><svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="20" cy="17" rx="10" ry="12"/><path d="M18 29l2 3 2-3"/><path d="M20 32c-4 6 4 8 0 14"/><ellipse cx="33" cy="22" rx="8" ry="10"/><path d="M33 32c3 5-3 8 0 14"/></svg></sc-if><sc-if value="{{ o.iWedding }}" hint-placeholder-val="{{ false }}"><svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="19" cy="29" r="10"/><circle cx="29" cy="29" r="10"/><path d="M15 15l2-4h4l2 4-4 4z"/></svg></sc-if><sc-if value="{{ o.iBaptism }}" hint-placeholder-val="{{ false }}"><svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6c4 4 5 8 0 12-5-4-4-8 0-12z"/><rect x="18" y="20" width="12" height="22" rx="2"/><path d="M12 44h24"/></svg></sc-if><sc-if value="{{ o.iCompany }}" hint-placeholder-val="{{ false }}"><svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 10h12l-1 13c-.5 4-3 6-5 6s-4.5-2-5-6z" transform="rotate(-10 16 20)"/><path d="M26 10h12l-1 13c-.5 4-3 6-5 6s-4.5-2-5-6z" transform="rotate(10 32 20)"/><path d="M15 29v12M33 29v12M11 41h8M29 41h8"/></svg></sc-if><sc-if value="{{ o.iOther }}" hint-placeholder-val="{{ false }}"><svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14c12 12 28 12 40 0"/><path d="M12 21l-2 6h4zM24 24v6M36 21l2 6h-4z"/><circle cx="24" cy="38" r="5"/><path d="M24 30v-1M31 38h1M16 38h1"/></svg></sc-if>
+                <sc-if value="{{ o.on }}" hint-placeholder-val="{{ false }}"><span class="pop" style="width: 26px; height: 26px; border-radius: 13px; background: #1C1B1F; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span></sc-if>
+              </span>
+              <span style="display: block; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 19px; margin-top: 16px; line-height: 1.1">{{ o.label }}</span>
+              <span style="display: block; font-size: 13px; margin-top: 6px; font-weight: 500">{{ o.hint }}</span>
+            </button>
+          </sc-for>
+        </div>
+        <div style="{{ noteStyle }}; margin-top: 18px">{{ themeNote }}</div>
+      </sc-if>
+
+      <sc-if value="{{ s2 }}" hint-placeholder-val="{{ false }}">
+        <div class="stagger {{ anim }}" style="display: flex; flex-direction: column; gap: 16px">
+          <sc-for list="{{ fields }}" as="f" hint-placeholder-count="2">
+            <label style="display: flex; flex-direction: column; gap: 8px; font-weight: 700; font-size: 14px">{{ f.label }}
+              <input value="{{ f.value }}" style="{{ inputStyle }}">
+            </label>
+          </sc-for>
+          <div class="grid3" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+            <label style="display: flex; flex-direction: column; gap: 8px; font-weight: 700; font-size: 14px">Datum<input value="{{ dateVal }}" style="{{ inputStyle }}; min-width: 0"></label>
+            <label style="display: flex; flex-direction: column; gap: 8px; font-weight: 700; font-size: 14px">Uhrzeit<input value="{{ timeVal }}" style="{{ inputStyle }}; min-width: 0"></label>
+          </div>
+          <sc-for list="{{ counters }}" as="c" hint-placeholder-count="2">
+            <div style="{{ cardStyle }}; display: flex; align-items: center; justify-content: space-between; padding: 12px 14px">
+              <div><div style="font-weight: 700; font-size: 17px">{{ c.label }}</div><div style="font-size: 13px; font-weight: 500; color: {{ th.muted }}">{{ c.hint }}</div></div>
+              <div style="display: flex; align-items: center; gap: 10px">
+                <button onClick="{{ c.minus }}" aria-label="{{ c.minusLabel }}" class="lift" style="{{ roundBtn }}">−</button>
+                <div style="width: 40px; text-align: center; font-family: {{ th.display }}; font-weight: 700; font-size: 28px">{{ c.value }}</div>
+                <button onClick="{{ c.plus }}" aria-label="{{ c.plusLabel }}" class="lift" style="{{ roundBtnOn }}">+</button>
+              </div>
+            </div>
+          </sc-for>
+          <div style="{{ noteStyle }}"><b>Mitgedacht:</b> {{ dateTip }}</div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ s3 }}" hint-placeholder-val="{{ false }}">
+        <div class="stagger {{ anim }}" style="display: flex; flex-direction: column; gap: 12px">
+          <sc-for list="{{ places }}" as="p" hint-placeholder-count="4">
+            <button onClick="{{ p.pick }}" class="lift" style="{{ p.style }}">
+              <span style="display: block; font-family: {{ th.display }}; font-weight: {{ th.dWeight }}; font-style: {{ th.dStyle }}; font-size: 22px">{{ p.label }}</span>
+              <span style="display: block; font-size: 14px; margin-top: 4px; font-weight: 500">{{ p.hint }}</span>
+            </button>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ s4 }}" hint-placeholder-val="{{ false }}">
+        <div style="font-size: 14px; font-weight: 500; color: {{ th.muted }}; margin-bottom: 14px">Vorschläge passend zu: <b style="color: {{ th.ink }}">{{ occLabel }}</b></div>
+        <div class="stagger {{ anim }}" style="display: flex; flex-wrap: wrap; gap: 10px">
+          <sc-for list="{{ extras }}" as="e" hint-placeholder-count="10">
+            <button onClick="{{ e.pick }}" class="lift" style="{{ e.style }}">{{ e.label }}</button>
+          </sc-for>
+        </div>
+        <div style="{{ cardStyle }}; margin-top: 24px; padding: 18px">
+          <div style="display: flex; justify-content: space-between; align-items: baseline"><div style="font-weight: 700; font-size: 17px">Budget</div><div style="font-family: {{ th.display }}; font-weight: 700; font-size: 32px">{{ budgetLabel }}</div></div>
+          <div style="display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap">
+            <sc-for list="{{ budgets }}" as="b" hint-placeholder-count="4"><button onClick="{{ b.pick }}" class="lift" style="{{ b.style }}">{{ b.label }}</button></sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ s5 }}" hint-placeholder-val="{{ false }}">
+        <div class="stagger {{ anim }}" style="display: flex; flex-direction: column; gap: 14px">
+          <sc-for list="{{ followups }}" as="f" hint-placeholder-count="4">
+            <div style="{{ cardStyle }}; padding: 16px">
+              <span style="{{ f.tagStyle }}">{{ f.why }}</span>
+              <div style="font-weight: 700; font-size: 18px; margin-top: 10px">{{ f.q }}</div>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px">
+                <sc-for list="{{ f.answers }}" as="a" hint-placeholder-count="3"><button onClick="{{ a.pick }}" style="{{ a.style }}">{{ a.label }}</button></sc-for>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ s6 }}" hint-placeholder-val="{{ false }}">
+        <div class="stagger {{ anim }}" style="display: flex; flex-direction: column; gap: 12px">
+          <sc-for list="{{ summary }}" as="m" hint-placeholder-count="6">
+            <div style="{{ cardStyle }}; display: flex; align-items: center; gap: 14px; padding: 14px 16px">
+              <span style="{{ m.dot }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>
+              <span style="flex: 1; font-weight: 700; font-size: 16px">{{ m.label }}</span>
+              <span style="font-size: 14px; font-weight: 500; color: {{ th.muted }}">{{ m.detail }}</span>
+            </div>
+          </sc-for>
+          <div style="font-size: 14px; font-weight: 500; margin-top: 4px">{{ skippedText }}</div>
+        </div>
+      </sc-if>
+    </div>
+
+    <div style="position: sticky; bottom: 20px; margin-top: 36px; max-width: 660px; display: flex; gap: 12px">
+      <sc-if value="{{ notFirst }}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{ back }}" class="lift" aria-label="Zurück" style="{{ backBtn }}">←</button>
+      </sc-if>
+      <sc-if value="{{ notLast }}" hint-placeholder-val="{{ true }}">
+        <button onClick="{{ skip }}" class="lift" style="{{ ghostBtn }}; flex: 1">Weiß ich noch nicht</button>
+        <button onClick="{{ next }}" class="lift" style="{{ primaryBtn }}; flex: 1.4">Weiter →</button>
+      </sc-if>
+      <sc-if value="{{ isLast }}" hint-placeholder-val="{{ false }}">
+        <a href="Main.dc.html" class="lift" style="{{ primaryBtn }}; flex: 1; display: flex; align-items: center; justify-content: center">Los geht’s – zur Planung →</a>
+      </sc-if>
+    </div>
+  </div>
+</div>
+<sc-if value="{{ isLast }}" hint-placeholder-val="{{ false }}">
+  <div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; overflow: hidden">
+    <sc-for list="{{ confetti }}" as="c" hint-placeholder-count="0"><span class="conf" style="{{ c.style }}"></span></sc-for>
+  </div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { step: 1, dir: 'fwd', occasion: 'kids', place: 'home', extras: null, a: 12, b: 4, budget: 1, answers: {}, skipped: 0 };
+  }
+  data() {
+    return {
+      kids: { label: 'Kindergeburtstag', hint: 'Spiele, Abholzeiten, Motto',
+        theme: { name: 'Bunt & verspielt', bg: '#FFF4E6', ink: '#1A1423', muted: '#5E5668', card: '#FFFFFF', panels: ['#FFD23F', '#B79CFF', '#7CC6FE', '#FF8FC7', '#3DDC97', '#FF5A36'], accent: '#FF5A36', accentInk: '#1A1423', chip: '#FF8FC7', border: '2px solid #1A1423', r: '20px', sh: '4px 4px 0 #1A1423', display: "'Bricolage Grotesque', sans-serif", dWeight: '800', dStyle: 'normal', body: "'DM Sans', sans-serif", num: 'stroke', deco: 'confetti' },
+        who: [['Name des Geburtstagskinds', 'Lena'], ['Wird wie alt?', '7 Jahre']], date: 'Sa, 13.03.2027', time: '15:00 – 18:00',
+        counters: [['Kinder', 'inkl. Geburtstagskind', 12], ['Erwachsene', 'Eltern, Familie, Helfer', 4]],
+        tip: 'Der 13. März liegt außerhalb der Wiener Schulferien – gute Chancen, dass alle Kinder Zeit haben.',
+        places: [['home', 'Bei uns zu Hause', 'Wir denken an Platz, Geschirr und die Nachbarn.'], ['play', 'Indoor-Spielplatz oder Partyraum', 'Oft mit Betreuung und Paketpreis pro Kind.'], ['out', 'Im Freien / Garten', 'Mit Wetter-Check und Plan B bei Regen.'], ['open', 'Noch offen', 'Wird eine Aufgabe in deiner Liste.']],
+        extras: ['Snacks & Kinderbuffet', 'Geburtstagstorte', 'Motto & Deko', 'Spiele & Schatzsuche', 'Kinderschminken', 'Zauberer oder Clown', 'Hüpfburg', 'Kinderdisco', 'Mitgebsel-Tüten', 'Wunschliste'], on: [0, 1, 2, 3, 8, 9],
+        budgets: ['150 €', '250 €', '400 €', '600 €'],
+        q: [['Bleiben die Eltern während der Feier?', ['Nein, nur Bringen & Abholen', 'Ja, Eltern bleiben', 'Gemischt']], ['Gibt es ein Motto?', ['Einhorn', 'Piraten', 'Dschungel', 'Weltraum']], ['Sollen wir bei der Zusage Abholzeit und Notfallnummer abfragen?', ['Ja, unbedingt', 'Nein']], ['Dürfen Fotos der Kinder geteilt werden?', ['Nur im privaten Album', 'Gar nicht', 'Eltern fragen']]],
+        sum: [['Gästeseite im Kinder-Look', 'mit Countdown'], ['Wunschliste', 'bereit'], ['Abholzeiten & Notfallnummern', 'werden abgefragt'], ['To-do-Liste', '24 Aufgaben']] },
+      bday: { label: 'Geburtstag', hint: 'Der 30er, 40er, 50er …',
+        theme: { name: 'Nacht & Neon', bg: '#15121D', ink: '#F6F2FF', muted: '#B8B0C9', card: '#221D2E', panels: ['#C6F432', '#FF4FA3', '#5CE1E6', '#C6F432', '#FF4FA3', '#5CE1E6'], accent: '#C6F432', accentInk: '#15121D', chip: '#FF4FA3', border: '2px solid #F6F2FF', r: '16px', sh: '0 0 0 2px #15121D, 5px 5px 0 #FF4FA3', display: "'Bricolage Grotesque', sans-serif", dWeight: '800', dStyle: 'normal', body: "'DM Sans', sans-serif", num: 'neon', deco: 'stars' },
+        who: [['Wer hat Geburtstag?', 'Thomas'], ['Welcher Geburtstag?', '40.']], date: 'Sa, 24.04.2027', time: 'ab 19:00',
+        counters: [['Erwachsene', 'Freunde, Familie, Kollegen', 40], ['Kinder', 'falls welche mitkommen', 2]],
+        tip: 'Bei 40 Gästen lohnt sich ein gemieteter Raum – zu Hause wird es eng.',
+        places: [['home', 'Bei uns zu Hause', 'Nachbarn vorwarnen, Lautstärke ab 22 Uhr.'], ['bar', 'Bar oder Lokal', 'Mit Mindestumsatz und Reservierung.'], ['venue', 'Gemietete Location', 'Wir schlagen Räume in der Nähe vor.'], ['open', 'Noch offen', 'Wird eine Aufgabe in deiner Liste.']],
+        extras: ['DJ oder Playlist', 'Buffet / Catering', 'Bar & Getränke', 'Torte', 'Fotobox', 'Deko', 'Überraschungsparty', 'Quiz oder Spiele', 'Sammelgeschenk', 'Reden & Diashow'], on: [0, 1, 2, 4, 8],
+        budgets: ['500 €', '1.000 €', '2.000 €', '3.500 €'],
+        q: [['Ist es eine Überraschungsparty?', ['Ja – psst!', 'Nein']], ['Gibt es ein Motto oder einen Dresscode?', ['80er', 'Ganz in Weiß', 'Kein Dresscode']], ['Statt vieler Einzelgeschenke ein Sammelgeschenk?', ['Ja, Geld sammeln', 'Wunschliste', 'Keine Geschenke']], ['Bis wann darf es laut sein?', ['22:00', 'Mitternacht', 'Open End (Location)']]],
+        sum: [['Gästeseite im Party-Look', 'mit Countdown'], ['Sammelgeschenk', 'Spendentopf bereit'], ['Musikwünsche & DJ-Zugang', 'aktiv'], ['To-do-Liste', '31 Aufgaben']] },
+      wedding: { label: 'Hochzeit', hint: 'Trauung, Fest, Sitzplan',
+        theme: { name: 'Elegant & romantisch', bg: '#F8F4EF', ink: '#2E2723', muted: '#6E6259', card: '#FFFDFA', panels: ['#E9DCC7', '#E7CFC6', '#D5DFCD', '#E9DCC7', '#E7CFC6', '#D5DFCD'], accent: '#2E2723', accentInk: '#F8F4EF', chip: '#E7CFC6', border: '1px solid #CDBFAF', r: '4px', sh: '0 10px 30px rgba(46,39,35,0.08)', display: "'Cormorant Garamond', serif", dWeight: '600', dStyle: 'italic', body: "'DM Sans', sans-serif", num: 'serif', deco: 'leaves' },
+        who: [['Wer heiratet?', 'Anna & Marco'], ['Art der Trauung', 'Standesamt + freie Trauung']], date: 'Sa, 12.06.2027', time: '14:00 – open end',
+        counters: [['Erwachsene', 'Familie, Freunde, Trauzeugen', 85], ['Kinder', 'mit eigenem Kindertisch', 6]],
+        tip: 'Juni-Samstage sind bei Locations und Fotografen früh ausgebucht – möglichst bald anfragen.',
+        places: [['venue', 'Location mit Trauung vor Ort', 'Zeremonie und Fest an einem Ort.'], ['two', 'Kirche / Standesamt + Festsaal', 'Wir planen den Transfer dazwischen.'], ['out', 'Gartenhochzeit', 'Mit Zelt und Wetter-Plan B.'], ['open', 'Noch offen', 'Wir zeigen dir passende Locations.']],
+        extras: ['Fotograf', 'Videograf', 'DJ oder Band', 'Catering & Menü', 'Hochzeitstorte', 'Blumen & Deko', 'Trauredner', 'Fotobox', 'Sitzplan', 'Hochzeitsauto', 'Hotel für Gäste', 'Kinderbetreuung', 'Geldgeschenk-Box'], on: [0, 2, 3, 4, 5, 8],
+        budgets: ['10.000 €', '20.000 €', '30.000 €', '45.000 €'],
+        q: [['Gibt es einen Dresscode?', ['Festlich', 'Black Tie', 'Sommerlich leger']], ['Sind Kinder eingeladen?', ['Ja, mit Betreuung', 'Nur Familie', 'Nein']], ['Sollen Gäste Reden und Spiele über die App anmelden?', ['Ja, Trauzeugen koordinieren', 'Nein']], ['Brauchen Gäste von auswärts eine Unterkunft?', ['Ja, Zimmerkontingent', 'Nein']]],
+        sum: [['Gästeseite im Hochzeits-Look', 'mit Countdown'], ['Sitzplan', 'bereit'], ['Programm-Koordination', 'für Trauzeugen'], ['To-do-Liste', '68 Aufgaben über 12 Monate']] },
+      baptism: { label: 'Taufe & Kommunion', hint: 'Kirche, Paten, Familienfest',
+        theme: { name: 'Sanft & hell', bg: '#F5F8FB', ink: '#1F2A37', muted: '#5B6675', card: '#FFFFFF', panels: ['#D7E7F4', '#F2E8D2', '#DDEBDD', '#D7E7F4', '#F2E8D2', '#DDEBDD'], accent: '#3E6A8A', accentInk: '#FFFFFF', chip: '#D7E7F4', border: '1.5px solid #C9D6E2', r: '24px', sh: '0 6px 20px rgba(31,42,55,0.07)', display: "'Fraunces', serif", dWeight: '500', dStyle: 'normal', body: "'DM Sans', sans-serif", num: 'soft', deco: 'clouds' },
+        who: [['Name des Täuflings', 'Emil'], ['Taufpaten', 'Julia, Stefan']], date: 'So, 02.05.2027', time: '10:00 Messe, danach Essen',
+        counters: [['Erwachsene', 'Familie, Paten', 24], ['Kinder', 'Cousins, Geschwister', 5]],
+        tip: 'Den Tauftermin zuerst mit der Pfarre abstimmen – erst dann Einladungen verschicken.',
+        places: [['rest', 'Kirche + Restaurant', 'Wir reservieren einen Tisch in der Nähe.'], ['home', 'Kirche + zu Hause', 'Mit Catering oder selbst gekocht.'], ['free', 'Freie Feier ohne Kirche', 'Z. B. Namensfeier im Garten.'], ['open', 'Noch offen', 'Wird eine Aufgabe in deiner Liste.']],
+        extras: ['Termin mit der Pfarre', 'Taufkerze & Taufkleid', 'Mittagessen', 'Torte', 'Einladungskarten', 'Gastgeschenke', 'Kinderecke', 'Fotograf (optional)', 'Wunschliste'], on: [0, 1, 2, 3, 8],
+        budgets: ['500 €', '1.000 €', '1.500 €', '2.500 €'],
+        q: [['Kirchliche oder freie Feier?', ['Katholisch', 'Evangelisch', 'Frei']], ['Sollen die Paten Aufgaben übernehmen?', ['Ja, Kerze & Fürbitten', 'Nein']], ['Wo wird danach gegessen?', ['Restaurant', 'Zu Hause', 'Gasthaus mit Garten']]],
+        sum: [['Gästeseite im sanften Look', 'mit Ablauf'], ['Termin-Check mit der Pfarre', 'als erste Aufgabe'], ['Wunschliste', 'bereit'], ['To-do-Liste', '18 Aufgaben']] },
+      company: { label: 'Firmenfeier', hint: 'Weihnachtsfeier, Jubiläum',
+        theme: { name: 'Klar & professionell', bg: '#F4F6F9', ink: '#0F172A', muted: '#526077', card: '#FFFFFF', panels: ['#DCE6FF', '#E3F4EC', '#FFF1CC', '#DCE6FF', '#E3F4EC', '#FFF1CC'], accent: '#1D4ED8', accentInk: '#FFFFFF', chip: '#DCE6FF', border: '1px solid #D5DCE6', r: '10px', sh: '0 1px 2px rgba(15,23,42,0.06)', display: "'Space Grotesk', sans-serif", dWeight: '700', dStyle: 'normal', body: "'Inter', sans-serif", num: 'plain', deco: 'grid' },
+        who: [['Firma oder Team', 'Muster GmbH'], ['Anlass', 'Weihnachtsfeier']], date: 'Fr, 10.12.2027', time: '18:00 – 23:00',
+        counters: [['Mitarbeitende', 'eingeladen', 60], ['Begleitpersonen', 'Plus-Eins', 0]],
+        tip: 'Dezember-Freitage sind für Firmenfeiern am gefragtesten – Location bis spätestens September buchen.',
+        places: [['venue', 'Event-Location', 'Mit Technik und Catering aus einer Hand.'], ['rest', 'Restaurant (exklusiv)', 'Mit Menü und fixem Preis pro Person.'], ['office', 'Im Büro', 'Wir denken an Möbel, Müll und Haftung.'], ['open', 'Noch offen', 'Wir zeigen dir passende Locations.']],
+        extras: ['Location', 'Catering', 'Getränke-Pauschale', 'Programm & Reden', 'DJ oder Band', 'Teambuilding', 'Shuttle / Anreise', 'Fotograf', 'Barrierefreiheit', 'Rechnung & Freigabe'], on: [0, 1, 2, 3, 9],
+        budgets: ['50 € p. P.', '80 € p. P.', '120 € p. P.', '180 € p. P.'],
+        q: [['Dürfen Begleitpersonen mitkommen?', ['Ja', 'Nein']], ['Ernährung bei der Anmeldung abfragen?', ['Ja (vegan, halal, Allergien)', 'Nein']], ['Wer gibt Budget und Rechnungen frei?', ['Ich selbst', 'Geschäftsführung', 'Buchhaltung']], ['Gibt es Programmpunkte?', ['Rede der Geschäftsführung', 'Ehrungen', 'Kein Programm']]],
+        sum: [['Anmeldeseite im Firmen-Look', 'mit Ernährungsabfrage'], ['Kostenübersicht pro Person', 'aktiv'], ['Freigabe-Workflow', 'bereit'], ['To-do-Liste', '27 Aufgaben']] },
+      other: { label: 'Gartenparty & mehr', hint: 'Sommerfest, Silvester, Abschied',
+        theme: { name: 'Sommerlich & locker', bg: '#FBF7EC', ink: '#243127', muted: '#5D6A5F', card: '#FFFFFF', panels: ['#F4C95D', '#9CC97B', '#F29E6D', '#F4C95D', '#9CC97B', '#F29E6D'], accent: '#2F6B4F', accentInk: '#FFFFFF', chip: '#F4C95D', border: '2px solid #243127', r: '28px', sh: '0 4px 0 #243127', display: "'Bricolage Grotesque', sans-serif", dWeight: '800', dStyle: 'normal', body: "'DM Sans', sans-serif", num: 'stroke', deco: 'sun' },
+        who: [['Name der Feier', 'Sommerfest im Hof'], ['Wer lädt ein?', 'Familie Huber']], date: 'Sa, 10.07.2027', time: 'ab 16:00',
+        counters: [['Erwachsene', 'Nachbarn, Freunde', 30], ['Kinder', 'spielen im Garten', 10]],
+        tip: 'Für Gartenpartys zeigen wir ab 7 Tagen vorher die Wetterprognose und erinnern an den Plan B.',
+        places: [['out', 'Garten oder Hof', 'Mit Wetter-Check und Plan B.'], ['park', 'Park oder Grillplatz', 'Wir prüfen, ob Reservierung nötig ist.'], ['home', 'Drinnen zu Hause', 'Wir denken an Platz und Nachbarn.'], ['open', 'Noch offen', 'Wird eine Aufgabe in deiner Liste.']],
+        extras: ['Grill & Buffet', 'Getränke', 'Gäste bringen etwas mit', 'Musik', 'Zelt / Pavillon', 'Spiele für Kinder', 'Lichterketten & Deko', 'Sitzgelegenheiten leihen'], on: [0, 1, 2, 3, 4],
+        budgets: ['100 €', '250 €', '500 €', '800 €'],
+        q: [['Was ist der Plan B bei Regen?', ['Zelt / Pavillon', 'Nach drinnen', 'Verschieben']], ['Soll jeder etwas mitbringen?', ['Ja, mit Mitbring-Liste', 'Nein']], ['Sollen wir die Nachbarn mit einladen?', ['Ja', 'Nur informieren', 'Nein']]],
+        sum: [['Gästeseite im Sommer-Look', 'mit Wetter'], ['Mitbring-Liste', 'aktiv'], ['Wetter-Check & Plan B', 'ab 7 Tage vorher'], ['To-do-Liste', '16 Aufgaben']] }
+    };
+  }
+  renderVals() {
+    const s = this.state, set = (o) => this.setState(o), step = s.step;
+    const D = this.data(), keys = ['kids', 'bday', 'wedding', 'baptism', 'company', 'other'];
+    const NEUTRAL = { name: 'Neutral', bg: '#FAF9F6', ink: '#1C1B1F', muted: '#66636B', card: '#FFFFFF', panels: ['#EFEDE7', '#EFEDE7', '#EFEDE7', '#EFEDE7', '#EFEDE7', '#EFEDE7'], accent: '#1C1B1F', accentInk: '#FFFFFF', chip: '#EFEDE7', border: '1px solid #E2DFD8', r: '18px', sh: '0 1px 2px rgba(28,27,31,0.05)', display: "'Bricolage Grotesque', sans-serif", dWeight: '800', dStyle: 'normal', body: "'DM Sans', sans-serif", num: 'neutral', deco: 'none' };
+    const O = D[s.occasion], themed = step > 1, th = themed ? O.theme : NEUTRAL, dark = themed && s.occasion === 'bday';
+    const extrasOn = s.extras || O.on;
+    const titles = [
+      ['Was wird gefeiert?', 'Der Anlass bestimmt Look, Vorschläge, Checklisten und Rückfragen.'],
+      [s.occasion === 'wedding' ? 'Wer, wann, wie viele?' : 'Wann und für wen?', 'Personenzahl getrennt – wichtig für Essen, Platz und Budget.'],
+      ['Wo wird gefeiert?', 'Mit der Adresse finden wir passende Anbieter in deiner Nähe.'],
+      ['Was soll dabei sein?', 'Nur was zu diesem Anlass passt – vorausgewählt, jederzeit änderbar.'],
+      ['Mitgedacht', 'Fragen, die genau zu ' + O.label.replace('Gartenparty & mehr', 'deiner Feier') + ' passen.'],
+      ['Dein Plan steht!', 'Alles ist vorbereitet. Jetzt nur noch Gäste einladen.']
+    ];
+    const strong = th.border.indexOf('2px') === 0;
+    const card = 'background: ' + th.card + '; border: ' + th.border + '; border-radius: ' + th.r + '; box-shadow: ' + th.sh;
+    const chip = (on) => 'min-height: 46px; padding: 0 18px; border-radius: ' + (th.r === '4px' ? '2px' : '999px') + '; border: ' + th.border + '; font-weight: 700; font-size: 14px; cursor: pointer; ' + (on ? 'background: ' + th.chip + '; color: ' + (dark ? '#15121D' : th.ink) + '; box-shadow: ' + th.sh + ';' : 'background: ' + th.card + '; color: ' + th.ink + '; box-shadow: none;');
+    const pick = (on, bg) => 'text-align: left; padding: 18px; border: ' + th.border + '; border-radius: ' + th.r + '; color: ' + th.ink + '; ' + (on ? 'background: ' + bg + '; box-shadow: ' + th.sh + '; outline: 3px solid ' + th.accent + '; outline-offset: 2px;' : 'background: ' + th.card + '; box-shadow: none;');
+    const numStyles = {
+      stroke: "font-family: " + th.display + "; font-weight: 800; font-size: 150px; line-height: 0.9; display: inline-block; -webkit-text-stroke: 2px " + th.ink + "; color: #FFFFFF; text-shadow: 6px 6px 0 " + th.ink,
+      neon: "font-family: " + th.display + "; font-weight: 800; font-size: 150px; line-height: 0.9; display: inline-block; color: #15121D; -webkit-text-stroke: 2px #15121D; text-shadow: 5px 5px 0 #F6F2FF",
+      serif: "font-family: " + th.display + "; font-style: italic; font-weight: 500; font-size: 150px; line-height: 0.9; display: inline-block; color: " + th.ink,
+      soft: "font-family: " + th.display + "; font-weight: 500; font-size: 140px; line-height: 0.9; display: inline-block; color: " + th.accent,
+      neutral: "font-family: " + th.display + "; font-weight: 800; font-size: 140px; line-height: 0.9; display: inline-block; letter-spacing: -0.05em; color: " + th.ink,
+      plain: "font-family: " + th.display + "; font-weight: 700; font-size: 130px; line-height: 0.9; display: inline-block; letter-spacing: -0.05em; color: " + th.accent
+    };
+    const leftInk = dark ? '#15121D' : th.ink;
+    const pc = th.panels[(step - 1) % 6];
+    const panelBg = th.deco === 'grid' ? 'repeating-linear-gradient(0deg, transparent 0 39px, rgba(15,23,42,0.07) 39px 40px), repeating-linear-gradient(90deg, transparent 0 39px, rgba(15,23,42,0.07) 39px 40px), ' + pc : pc;
+    const btnBase = 'height: 58px; border-radius: ' + (th.r === '4px' ? '2px' : '29px') + '; font-weight: 700; font-size: 16px; ';
+    const occs = keys.map(k => {
+      const o = D[k], t = o.theme, on = k === s.occasion;
+      return { label: o.label, hint: o.hint, on: on, iKids: k === 'kids', iBday: k === 'bday', iWedding: k === 'wedding', iBaptism: k === 'baptism', iCompany: k === 'company', iOther: k === 'other',
+        style: 'text-align: left; padding: 18px; min-height: 160px; border-radius: 18px; color: #1C1B1F; background: #FFFFFF; ' + (on ? 'border: 2px solid #1C1B1F; box-shadow: 0 10px 28px rgba(28,27,31,0.10);' : 'border: 1px solid #E2DFD8; box-shadow: 0 1px 2px rgba(28,27,31,0.04);'),
+        pick: () => set({ occasion: k, extras: null, answers: {}, a: o.counters[0][2], b: o.counters[1][2], budget: 1 }) };
+    });
+    const fu = O.q.map((q, qi) => ({ why: 'Weil: ' + O.label, q: q[0],
+      tagStyle: 'display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: ' + th.panels[qi % 3] + '; color: ' + leftInk + '; border: ' + th.border + ';',
+      answers: q[1].concat(['Weiß ich noch nicht']).map((a, i) => {
+        const id = s.occasion + qi, on = (s.answers[id] === undefined ? 0 : s.answers[id]) === i;
+        return { label: a, style: chip(on) + (i === q[1].length ? ' border-style: dashed;' : ''), pick: () => { const na = Object.assign({}, s.answers); na[id] = i; set({ answers: na }); } };
+      }) }));
+    if (s.place === 'out' || s.place === 'park') fu.push({ why: 'Weil: draußen', q: 'Sollen wir ab 7 Tagen vorher das Wetter beobachten?', tagStyle: 'display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: ' + th.panels[2] + '; color: ' + leftInk + '; border: ' + th.border + ';', answers: [{ label: 'Ja, mit Plan-B-Erinnerung', style: chip(true), pick: () => {} }, { label: 'Nein', style: chip(false), pick: () => {} }] });
+    const confColors = th.panels.concat([th.accent]);
+    return {
+      th: th, anim: s.dir, panel: panelBg,
+      iconBtn: 'width: 46px; height: 46px; border-radius: 23px; background: ' + th.card + '; color: ' + th.ink + '; border: ' + th.border + '; box-shadow: ' + th.sh + '; display: flex; align-items: center; justify-content: center',
+      dots: [1, 2, 3, 4, 5, 6].map(i => ({ style: 'height: 12px; border-radius: 6px; transition: width .35s, background-color .6s; border: 2px solid ' + leftInk + '; width: ' + (i === step ? '40px' : '12px') + '; background: ' + (i <= step ? leftInk : 'transparent') + ';' })),
+      lefts: titles.map((t, i) => ({ show: i + 1 === step, num: i === 5 ? '✓' : '0' + (i + 1), title: t[0], sub: t[1], anim: s.dir })),
+      lookName: themed ? 'Look: ' + th.name : 'Neutrale Ansicht', lookHint: themed ? 'passend zu ' + O.label : 'Der Look folgt nach der Auswahl',
+      numStyle: numStyles[th.num], il: { neutral: !themed, kids: themed && s.occasion === 'kids', bday: themed && s.occasion === 'bday', wedding: themed && s.occasion === 'wedding', baptism: themed && s.occasion === 'baptism', company: themed && s.occasion === 'company', other: themed && s.occasion === 'other' },
+      titleStyle: 'margin: 18px 0 0; font-family: ' + th.display + '; font-weight: ' + th.dWeight + '; font-style: ' + th.dStyle + '; font-size: ' + (th.dStyle === 'italic' ? '56px' : '46px') + '; line-height: 1; letter-spacing: -0.02em; color: ' + leftInk,
+      lookChip: 'padding: 6px 12px; border-radius: 999px; background: ' + (dark ? '#15121D' : th.card) + '; color: ' + (dark ? '#F6F2FF' : th.ink) + '; border: ' + th.border,
+      s1: step === 1, s2: step === 2, s3: step === 3, s4: step === 4, s5: step === 5, s6: step === 6,
+      notFirst: step > 1, notLast: step < 6, isLast: step === 6,
+      next: () => set({ step: Math.min(6, step + 1), dir: 'fwd' }), skip: () => set({ step: Math.min(6, step + 1), dir: 'fwd', skipped: s.skipped + 1 }), back: () => set({ step: Math.max(1, step - 1), dir: 'bwd' }),
+      occasions: occs,
+      noteStyle: 'padding: 12px 14px; font-size: 14px; font-weight: 500; line-height: 1.45; background: ' + th.panels[1] + '; color: ' + leftInk + '; border: ' + th.border + '; border-radius: ' + th.r,
+      themeNote: 'Gewählt: ' + O.label + '. Mit „Weiter“ wechselt die App in den passenden Look „' + O.theme.name + '“ – die Gästeseite übernimmt ihn.',
+      cardStyle: card,
+      inputStyle: 'height: 56px; border-radius: ' + th.r + '; border: ' + th.border + '; padding: 0 16px; font-size: 17px; font-weight: 500; background: ' + th.card + '; color: ' + th.ink + '; box-shadow: ' + (strong ? th.sh : 'none'),
+      fields: O.who.map(w => ({ label: w[0], value: w[1] })), dateVal: O.date, timeVal: O.time, dateTip: O.tip,
+      counters: [0, 1].map(i => {
+        const c = O.counters[i], key = i === 0 ? 'a' : 'b', v = s[key];
+        return { label: c[0], hint: c[1], value: v, plusLabel: 'Mehr ' + c[0], minusLabel: 'Weniger ' + c[0],
+          plus: () => { const o = {}; o[key] = v + (v >= 30 ? 5 : 1); set(o); }, minus: () => { const o = {}; o[key] = Math.max(0, v - (v > 30 ? 5 : 1)); set(o); } };
+      }),
+      roundBtn: 'width: 46px; height: 46px; border-radius: 23px; border: ' + th.border + '; background: ' + th.card + '; color: ' + th.ink + '; font-size: 22px; font-weight: 700',
+      roundBtnOn: 'width: 46px; height: 46px; border-radius: 23px; border: ' + th.border + '; background: ' + th.accent + '; color: ' + th.accentInk + '; font-size: 22px; font-weight: 700',
+      places: O.places.map((p, i) => ({ label: p[1], hint: p[2], style: pick(s.place === p[0], th.panels[i % 3]) + ' width: 100%;' + (s.place === p[0] ? ' color: ' + leftInk + ';' : ''), pick: () => set({ place: p[0] }) })),
+      occLabel: O.label,
+      extras: O.extras.map((e, i) => ({ label: e, style: chip(extrasOn.indexOf(i) >= 0), pick: () => { const on = extrasOn.indexOf(i) >= 0; set({ extras: on ? extrasOn.filter(x => x !== i) : extrasOn.concat([i]) }); } })),
+      budgetLabel: O.budgets[s.budget],
+      budgets: O.budgets.map((b, i) => ({ label: b, style: chip(s.budget === i), pick: () => set({ budget: i }) })),
+      followups: fu,
+      summary: O.sum.concat([['Budget', O.budgets[s.budget]]]).map((m, i) => ({ label: m[0], detail: m[1], dot: 'width: 34px; height: 34px; border-radius: 17px; border: ' + th.border + '; background: ' + th.panels[i % 3] + '; color: ' + leftInk + '; display: flex; align-items: center; justify-content: center; flex-shrink: 0' })),
+      skippedText: s.skipped > 0 ? s.skipped + ' Schritt(e) übersprungen – sie stehen als Aufgaben in deiner To-do-Liste.' : 'Teile jetzt den Einladungslink – die Gästeseite ist im Look „' + th.name + '“ bereit.',
+      backBtn: btnBase + 'width: 58px; flex-shrink: 0; font-size: 22px; background: ' + th.card + '; color: ' + th.ink + '; border: ' + th.border + '; box-shadow: ' + th.sh,
+      ghostBtn: btnBase + 'background: ' + th.card + '; color: ' + th.ink + '; border: ' + th.border + '; box-shadow: ' + (strong ? th.sh : 'none'),
+      primaryBtn: btnBase + 'background: ' + th.accent + '; color: ' + th.accentInk + '; border: ' + th.border + '; box-shadow: ' + th.sh,
+      confetti: Array.from({ length: 36 }, (_, i) => ({ style: 'left: ' + ((i * 37) % 100) + '%; background: ' + confColors[i % confColors.length] + '; border: ' + (strong ? th.border : '1px solid rgba(0,0,0,0.1)') + '; animation-delay: ' + ((i % 9) * 0.12).toFixed(2) + 's; width: ' + (8 + (i % 3) * 4) + 'px;' + (s.occasion === 'wedding' ? ' border-radius: 50% 0 50% 0;' : '') }))
+    };
+  }
+}
+</script>
+</body>
+</html>

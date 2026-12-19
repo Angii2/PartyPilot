@@ -9,6 +9,7 @@ function makeOverview(overrides: Partial<DashboardOverview> = {}): DashboardOver
     budget: { planned: 100, actual: 20, total: 300, available: 280 },
     food: { guestCount: 5, preferenceCount: 1, allergyCount: 0 },
     music: { total: 2 },
+    wishlist: { total: 3, taken: 1, open: 2 },
     ...overrides,
   };
 }

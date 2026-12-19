@@ -1,10 +1,28 @@
-import { Users, ListChecks, Wallet, UtensilsCrossed, Music2, CheckCircle2, Circle } from "lucide-react";
+import {
+  Users,
+  ListChecks,
+  Wallet,
+  UtensilsCrossed,
+  Music2,
+  CheckCircle2,
+  Circle,
+  Gift,
+  CalendarClock,
+} from "lucide-react";
+import {
+  hiddenAreas,
+  offers,
+  visibleAreas,
+  type AreaKey,
+} from "@/lib/events/occasions";
+import { AddAreasCard } from "@/components/dashboard/menu-areas";
+import { addMenuAreaAction } from "./settings/actions";
 import { createClient } from "@/lib/supabase/server";
 import { getEventForHost } from "@/lib/data/events";
 import { getDashboardOverview } from "@/lib/data/overview";
 import { EventHeader } from "@/components/dashboard/event-header";
 import { StatCard } from "@/components/dashboard/stat-card";
-import { AiAssistant } from "@/components/dashboard/ai-assistant";
+import { PilotChat } from "@/components/dashboard/pilot-chat";
 import { RecommendationsList } from "@/components/dashboard/recommendations-list";
 import { OctivoTip } from "@/components/dashboard/octivo-tip";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
@@ -22,7 +40,13 @@ export default async function DashboardOverviewPage({
   const overview = await getDashboardOverview(eventId);
 
   const supabase = await createClient();
-  const [{ data: recommendations }, { count: recommendationCount }, { data: openTasks }] = await Promise.all([
+  const [
+    { data: recommendations },
+    { count: recommendationCount },
+    { data: openTasks },
+    { count: scheduleCount },
+    { count: contributionCount },
+  ] = await Promise.all([
     supabase
       .from("ai_recommendations")
       .select("*")
@@ -40,7 +64,25 @@ export default async function DashboardOverviewPage({
       .neq("status", "erledigt")
       .order("deadline", { ascending: true, nullsFirst: false })
       .limit(5),
+    supabase
+      .from("event_schedule")
+      .select("id", { count: "exact", head: true })
+      .eq("event_id", eventId),
+    supabase
+      .from("program_contributions")
+      .select("id", { count: "exact", head: true })
+      .eq("event_id", eventId),
   ]);
+  const type = event.event_type;
+  const { data: menu } = await supabase
+    .from("event_settings")
+    .select("enabled_areas")
+    .eq("event_id", eventId)
+    .maybeSingle();
+  const enabledAreas = menu?.enabled_areas ?? null;
+  const visible = new Set(visibleAreas(type, enabledAreas));
+  const show = (area: AreaKey) => visible.has(area);
+  const addable = hiddenAreas(type, enabledAreas);
 
   const tip = computeOctivoTip(overview, recommendationCount ?? 0);
   const tipLink = octivoTipLink(eventId, tip.action);
@@ -48,7 +90,11 @@ export default async function DashboardOverviewPage({
   return (
     <div>
       <EventHeader event={event} />
-      <OctivoTip message={tip.message} href={tipLink.href} linkLabel={tipLink.label} />
+      <OctivoTip
+        message={tip.message}
+        href={tipLink.href}
+        linkLabel={tipLink.label}
+      />
 
       <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <StatCard
@@ -71,39 +117,95 @@ export default async function DashboardOverviewPage({
             { label: "erledigt", value: overview.tasks.erledigt },
           ]}
         />
-        <StatCard
-          title="Budget"
-          icon={Wallet}
-          href={`/dashboard/${eventId}/budget`}
-          rows={[
-            { label: "geplant", value: formatCurrency(overview.budget.planned) },
-            { label: "ausgegeben", value: formatCurrency(overview.budget.actual) },
-            {
-              label: "verfügbar",
-              value: overview.budget.available != null ? formatCurrency(overview.budget.available) : "–",
-            },
-          ]}
-        />
-        <StatCard
-          title="Essen"
-          icon={UtensilsCrossed}
-          href={`/dashboard/${eventId}/food`}
-          rows={[
-            { label: "Gäste", value: overview.food.guestCount },
-            { label: "Ernährungswünsche", value: overview.food.preferenceCount },
-            { label: "Allergien", value: overview.food.allergyCount },
-          ]}
-        />
-        <StatCard
-          title="Musik"
-          icon={Music2}
-          href={`/dashboard/${eventId}/music`}
-          rows={[{ label: "Songwünsche", value: overview.music.total }]}
-        />
+        {show("budget") && (
+          <StatCard
+            title="Budget"
+            icon={Wallet}
+            href={`/dashboard/${eventId}/budget`}
+            rows={[
+              {
+                label: "geplant",
+                value: formatCurrency(overview.budget.planned),
+              },
+              {
+                label: "ausgegeben",
+                value: formatCurrency(overview.budget.actual),
+              },
+              {
+                label: "verfügbar",
+                value:
+                  overview.budget.available != null
+                    ? formatCurrency(overview.budget.available)
+                    : "–",
+              },
+            ]}
+          />
+        )}
+        {show("essen") && (
+          <StatCard
+            title="Essen"
+            icon={UtensilsCrossed}
+            href={`/dashboard/${eventId}/food`}
+            rows={[
+              { label: "Gäste", value: overview.food.guestCount },
+              {
+                label: "Ernährungswünsche",
+                value: overview.food.preferenceCount,
+              },
+              { label: "Allergien", value: overview.food.allergyCount },
+            ]}
+          />
+        )}
+        {show("ablauf") && (
+          <StatCard
+            title="Ablauf & Infos"
+            icon={CalendarClock}
+            href={`/dashboard/${eventId}/info`}
+            rows={[
+              { label: "Programmpunkte", value: scheduleCount ?? 0 },
+              ...(offers(type, "contributions")
+                ? [
+                    {
+                      label: "Beiträge von Gästen",
+                      value: contributionCount ?? 0,
+                    },
+                  ]
+                : []),
+            ]}
+          />
+        )}
+        {show("wunschliste") && (
+          <StatCard
+            title="Wunschliste"
+            icon={Gift}
+            href={`/dashboard/${eventId}/wishlist`}
+            rows={[
+              { label: "vergeben", value: overview.wishlist.taken },
+              { label: "offen", value: overview.wishlist.open },
+            ]}
+          />
+        )}
+        {show("musik") && (
+          <StatCard
+            title="Musik"
+            icon={Music2}
+            href={`/dashboard/${eventId}/music`}
+            rows={[{ label: "Songwünsche", value: overview.music.total }]}
+          />
+        )}
       </div>
 
+      {addable.length > 0 && (
+        <div className="mb-8">
+          <AddAreasCard
+            areas={addable}
+            onAdd={addMenuAreaAction.bind(null, eventId)}
+          />
+        </div>
+      )}
+
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
-        <div className="space-y-6 lg:col-span-3">
+        <div className="min-w-0 space-y-6 lg:col-span-3">
           <Card>
             <CardHeader>
               <CardTitle>Noch zu erledigen</CardTitle>
@@ -111,7 +213,10 @@ export default async function DashboardOverviewPage({
             {openTasks && openTasks.length > 0 ? (
               <ul className="space-y-2">
                 {openTasks.map((task) => (
-                  <li key={task.id} className="flex items-center gap-2.5 text-sm">
+                  <li
+                    key={task.id}
+                    className="flex items-center gap-2.5 text-sm"
+                  >
                     {task.status === "in_bearbeitung" ? (
                       <Circle className="h-4 w-4 shrink-0 text-sunny-500" />
                     ) : (
@@ -123,7 +228,8 @@ export default async function DashboardOverviewPage({
               </ul>
             ) : (
               <p className="flex items-center gap-2 text-sm text-ink/50">
-                <CheckCircle2 className="h-4 w-4 text-mint-500" /> Alles erledigt – aktuell keine offenen Aufgaben.
+                <CheckCircle2 className="h-4 w-4 text-mint-500" /> Alles
+                erledigt – aktuell keine offenen Aufgaben.
               </p>
             )}
             <Link
@@ -148,8 +254,8 @@ export default async function DashboardOverviewPage({
           </Card>
         </div>
 
-        <div className="lg:col-span-2">
-          <AiAssistant eventId={eventId} />
+        <div className="min-w-0 lg:sticky lg:top-10 lg:col-span-2 lg:self-start">
+          <PilotChat eventId={eventId} variant="inline" />
         </div>
       </div>
     </div>

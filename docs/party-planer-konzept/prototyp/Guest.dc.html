@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Lena wird 7 – Einladung</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F3EAFF}
+a{color:inherit;text-decoration:none} button,input,textarea{font-family:inherit;color:inherit}
+.gp{container-type:inline-size}
+.card{background:#FFFFFF;border:2px solid #1A1423;border-radius:22px;box-shadow:4px 4px 0 #1A1423}
+.lift{transition:transform .18s ease,box-shadow .18s ease;cursor:pointer}.lift:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 #1A1423}.lift:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #1A1423}
+.view{animation:slideIn .5s cubic-bezier(.2,.9,.25,1.15) both}
+.storyIn{animation:storyIn .6s cubic-bezier(.2,.9,.25,1.2) both}
+.bar{animation:barfill linear both}
+.tickA{animation:tickA .45s cubic-bezier(.2,.9,.25,1.4)}.tickB{animation:tickB .45s cubic-bezier(.2,.9,.25,1.4)}
+.wobble{animation:wobble 4s ease-in-out infinite}
+.marq{display:flex;width:max-content;animation:marquee 18s linear infinite}
+.snap{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:6px 6px 14px;scrollbar-width:none}.snap>*{scroll-snap-align:start;flex:0 0 260px}
+.conf{position:absolute;top:-24px;width:10px;height:16px;border:2px solid #1A1423;border-radius:3px;animation:fall 2.6s cubic-bezier(.3,.6,.5,1) both}
+@keyframes slideIn{from{opacity:0;transform:translateX(48px)}to{opacity:1;transform:none}}
+@keyframes storyIn{from{opacity:0;transform:scale(.8) rotate(-4deg)}to{opacity:1;transform:none}}
+@keyframes barfill{from{width:0}to{width:100%}}
+@keyframes tickA{from{transform:translateY(-30%) scale(.9);opacity:.3}to{transform:none;opacity:1}}
+@keyframes tickB{from{transform:translateY(-30%) scale(.9);opacity:.3}to{transform:none;opacity:1}}
+@keyframes wobble{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes marquee{to{transform:translateX(-50%)}}
+@keyframes fall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(105vh) rotate(680deg)}}
+@container (max-width: 760px){.cols{grid-template-columns:minmax(0,1fr)!important}.hero-t{font-size:64px!important}.wrap{padding:16px 16px 40px!important}.snap>*{flex-basis:78%}.desk{display:none!important}}
+</style>
+</helmet>
+<div class="gp" style="font-family: 'DM Sans', system-ui, sans-serif; color: #1A1423; background: #F3EAFF; min-height: 100vh; overflow-x: clip; position: relative">
+
+  <sc-if value="{{ inStory }}" hint-placeholder-val="{{ true }}">
+    <div style="position: relative; display: flex; flex-direction: column; width: 100%; min-height: 100vh; padding: 18px; box-sizing: border-box; background: {{ storyBg }}; transition: background .4s">
+      <button onClick="{{ nextStory }}" aria-label="Nächste Seite der Einladung" style="position: absolute; inset: 0; border: none; background: transparent; cursor: pointer; z-index: 1"></button>
+      <span style="display: flex; gap: 6px; width: 100%; position: relative; z-index: 2; pointer-events: none">
+        <sc-for list="{{ storyBars }}" as="b" hint-placeholder-count="3">
+          <span style="flex: 1; height: 8px; border-radius: 4px; background: rgba(26,20,35,0.2); overflow: hidden; border: 1.5px solid #1A1423"><span class="{{ b.cls }}" style="{{ b.style }}"></span></span>
+        </sc-for>
+      </span>
+      <span style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px; width: 100%; position: relative; z-index: 2; pointer-events: none">
+        <span style="font-weight: 700; font-size: 14px">Einladung von Sandra</span>
+        <button onClick="{{ skipStory }}" style="pointer-events: auto; font-weight: 700; font-size: 14px; border: 2px solid #1A1423; border-radius: 999px; padding: 0 16px; height: 44px; background: #FFFFFF; cursor: pointer">Überspringen</button>
+      </span>
+      <span style="flex: 1; display: flex; align-items: center; justify-content: center; width: 100%; position: relative; z-index: 2; pointer-events: none">
+        <sc-for list="{{ stories }}" as="st" hint-placeholder-count="3"><sc-if value="{{ st.show }}" hint-placeholder-val="{{ false }}">
+          <span class="storyIn" style="display: block; text-align: center; max-width: 640px">
+            <span style="display: block; font-size: 16px; font-weight: 700; letter-spacing: 0.12em">{{ st.kicker }}</span>
+            <span style="display: block; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 76px; line-height: 0.92; letter-spacing: -0.04em; margin-top: 14px; -webkit-text-stroke: 2px #1A1423; color: #FFFFFF; text-shadow: 6px 6px 0 #1A1423">{{ st.big }}</span>
+            <span style="display: block; font-size: 19px; font-weight: 500; margin-top: 20px">{{ st.small }}</span>
+          </span>
+        </sc-if></sc-for>
+      </span>
+      <span style="text-align: center; width: 100%; font-size: 14px; font-weight: 700; position: relative; z-index: 2; pointer-events: none">Tippen für weiter</span>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ inPage }}" hint-placeholder-val="{{ false }}">
+    <div style="border-bottom: 2px solid #1A1423; background: #FFD23F; overflow: hidden; padding: 8px 0" aria-hidden="true">
+      <div class="marq" style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 18px; gap: 24px; white-space: nowrap">
+        <span>LENA WIRD 7 ✦ EINHORN-PARTY ✦ SA 13. MÄRZ ✦ 15 UHR ✦ LENA WIRD 7 ✦ EINHORN-PARTY ✦ SA 13. MÄRZ ✦ 15 UHR ✦</span><span>LENA WIRD 7 ✦ EINHORN-PARTY ✦ SA 13. MÄRZ ✦ 15 UHR ✦ LENA WIRD 7 ✦ EINHORN-PARTY ✦ SA 13. MÄRZ ✦ 15 UHR ✦</span>
+      </div>
+    </div>
+
+    <nav style="position: sticky; top: 0; z-index: 5; background: #F3EAFF; border-bottom: 2px solid #1A1423; padding: 10px 12px">
+      <div style="max-width: 1040px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+        <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4">
+          <button onClick="{{ t.go }}" style="{{ t.style }}">{{ t.label }}<sc-if value="{{ t.hasBadge }}" hint-placeholder-val="{{ false }}"><span style="margin-left: 6px; min-width: 22px; height: 22px; border-radius: 11px; background: #FF5A36; border: 2px solid #1A1423; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box">{{ t.badge }}</span></sc-if></button>
+        </sc-for>
+      </div>
+    </nav>
+
+    <div class="wrap" style="max-width: 1040px; margin: 0 auto; padding: 28px 24px 48px; box-sizing: border-box">
+
+      <sc-if value="{{ vInvite }}" hint-placeholder-val="{{ true }}">
+        <div class="view cols" style="display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 22px; align-items: start">
+          <div style="background: #B79CFF; border: 2px solid #1A1423; border-radius: 30px; box-shadow: 6px 6px 0 #1A1423; padding: 26px; position: relative; overflow: hidden">
+            <svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true" class="wobble" style="position: absolute; right: -10px; top: -10px">
+              <path d="M60 8l10 30 32 2-25 20 9 31-26-18-26 18 9-31-25-20 32-2z" fill="#FFD23F" stroke="#1A1423" stroke-width="3" stroke-linejoin="round"/>
+            </svg>
+            <span style="display: inline-block; background: #FFFFFF; border: 2px solid #1A1423; border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 700">DU BIST EINGELADEN</span>
+            <h1 class="hero-t" style="margin: 14px 0 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 88px; line-height: 0.88; letter-spacing: -0.045em">Lena<br>wird 7!</h1>
+            <div style="font-size: 17px; font-weight: 500; margin-top: 14px">Einhorn-Party · Samstag, 13. März · 15–18 Uhr</div>
+            <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 22px">
+              <sc-for list="{{ cd }}" as="c" hint-placeholder-count="4">
+                <div style="background: #1A1423; color: #FFFFFF; border-radius: 16px; padding: 12px 4px 10px; text-align: center; overflow: hidden">
+                  <div class="{{ c.cls }}" style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 34px; line-height: 1">{{ c.v }}</div>
+                  <div style="font-size: 12px; margin-top: 4px; color: #D9D2E4">{{ c.l }}</div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 16px">
+            <sc-if value="{{ rsvpOpen }}" hint-placeholder-val="{{ true }}">
+              <div class="card" style="padding: 20px">
+                <div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 28px; line-height: 1">Kommt Mia?</div>
+                <div style="font-size: 14px; font-weight: 500; margin-top: 6px">Bitte antworte bis 27. Februar.</div>
+                <div style="display: flex; gap: 10px; margin-top: 16px">
+                  <button onClick="{{ sayYes }}" class="lift" style="flex: 1; height: 56px; border-radius: 28px; border: 2px solid #1A1423; background: #3DDC97; box-shadow: 3px 3px 0 #1A1423; font-weight: 800; font-size: 16px">Ja, wir kommen!</button>
+                  <button onClick="{{ sayNo }}" class="lift" style="flex: 1; height: 56px; border-radius: 28px; border: 2px solid #1A1423; background: #FFFFFF; box-shadow: 3px 3px 0 #1A1423; font-weight: 700; font-size: 15px">Leider nicht</button>
+                </div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ rsvpYes }}" hint-placeholder-val="{{ false }}">
+              <div class="card view" style="padding: 20px; background: #3DDC97">
+                <div style="display: flex; justify-content: space-between; align-items: center"><div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 26px">Juhu, Mia ist dabei!</div><button onClick="{{ resetRsvp }}" style="border: none; background: none; font-weight: 700; font-size: 14px; text-decoration: underline; cursor: pointer; padding: 12px 0">Ändern</button></div>
+                <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px">
+                  <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 700; font-size: 13px">Kommt noch jemand mit?<input value="Bruder Leo (5)" style="height: 48px; border-radius: 14px; border: 2px solid #1A1423; padding: 0 14px; font-size: 15px; background: #FFFFFF"></label>
+                  <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 700; font-size: 13px">Allergien oder Unverträglichkeiten<input value="Keine" style="height: 48px; border-radius: 14px; border: 2px solid #1A1423; padding: 0 14px; font-size: 15px; background: #FFFFFF"></label>
+                  <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 700; font-size: 13px">Wer holt ab, und wann?<input value="Mama · 18:00 · 0664 …" style="height: 48px; border-radius: 14px; border: 2px solid #1A1423; padding: 0 14px; font-size: 15px; background: #FFFFFF"></label>
+                </div>
+                <button onClick="{{ goWishes }}" class="lift" style="margin-top: 14px; width: 100%; height: 52px; border-radius: 26px; border: 2px solid #1A1423; background: #FF8FC7; box-shadow: 3px 3px 0 #1A1423; font-weight: 800; font-size: 16px">Weiter zur Wunschliste →</button>
+              </div>
+            </sc-if>
+            <sc-if value="{{ rsvpNo }}" hint-placeholder-val="{{ false }}">
+              <div class="card view" style="padding: 20px">
+                <div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 26px">Schade – danke fürs Bescheidgeben!</div>
+                <div style="font-size: 14px; font-weight: 500; margin-top: 6px; line-height: 1.5">Über die Wunschliste kannst du Lena trotzdem eine Freude machen.</div>
+                <button onClick="{{ resetRsvp }}" style="margin-top: 6px; border: none; background: none; font-weight: 700; font-size: 14px; text-decoration: underline; cursor: pointer; padding: 12px 0">Antwort ändern</button>
+              </div>
+            </sc-if>
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+              <button onClick="{{ goWishes }}" class="card lift" style="text-align: left; padding: 16px; background: #FF8FC7"><div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 34px; line-height: 1">{{ openCount }}</div><div style="font-weight: 700; font-size: 14px; margin-top: 6px">Geschenke noch offen</div></button>
+              <button onClick="{{ goMusic }}" class="card lift" style="text-align: left; padding: 16px; background: #7CC6FE"><div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 34px; line-height: 1">♫</div><div style="font-weight: 700; font-size: 14px; margin-top: 6px">Lied für die Disco wünschen</div></button>
+            </div>
+            <button class="lift" style="height: 52px; border-radius: 26px; border: 2px solid #1A1423; background: #FFFFFF; box-shadow: 3px 3px 0 #1A1423; font-weight: 700; font-size: 15px">Zum Kalender hinzufügen</button>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ vWishes }}" hint-placeholder-val="{{ false }}">
+        <div class="view">
+          <h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 44px; line-height: 0.98; letter-spacing: -0.03em; max-width: 680px">Trag dich ein – diese Geschenke sind noch offen</h1>
+          <div style="font-size: 15px; font-weight: 500; margin-top: 10px">Wisch durch, reserviere eins – Lena sieht nicht, von wem es kommt.</div>
+          <div style="display: flex; align-items: center; gap: 12px; margin-top: 16px; max-width: 520px">
+            <div style="flex: 1; height: 18px; border: 2px solid #1A1423; border-radius: 10px; background: #FFFFFF; overflow: hidden"><div style="height: 100%; width: {{ progressW }}; background: #FF8FC7; border-right: 2px solid #1A1423; transition: width .5s cubic-bezier(.2,.9,.25,1.3)"></div></div>
+            <div style="font-weight: 800; font-size: 15px; white-space: nowrap">{{ takenCount }} / {{ wishTotal }} vergeben</div>
+          </div>
+          <div class="snap" style="margin: 18px -6px 0">
+            <sc-for list="{{ openWishes }}" as="w" hint-placeholder-count="5">
+              <div class="card" style="padding: 16px; background: {{ w.bg }}; display: flex; flex-direction: column; gap: 10px; transform: rotate({{ w.rot }})">
+                <div style="height: 150px; border-radius: 16px; border: 2px solid #1A1423; background: #FFFFFF; display: flex; align-items: center; justify-content: center">
+                  <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#1A1423" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1.5S9 8 12 8zm0 0c2-4 6-4 6-1.5S15 8 12 8z"/></svg>
+                </div>
+                <div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 20px; line-height: 1.1">{{ w.title }}</div>
+                <div style="font-size: 14px; font-weight: 500">{{ w.price }}</div>
+                <sc-if value="{{ w.canReserve }}" hint-placeholder-val="{{ true }}">
+                  <button onClick="{{ w.reserve }}" class="lift" style="height: 50px; border-radius: 25px; border: 2px solid #1A1423; background: #FFFFFF; box-shadow: 3px 3px 0 #1A1423; font-weight: 800; font-size: 15px">{{ w.action }}</button>
+                </sc-if>
+                <sc-if value="{{ w.isMine }}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; gap: 8px; align-items: center"><span style="flex: 1; height: 50px; border-radius: 25px; border: 2px solid #1A1423; background: #1A1423; color: #FFFFFF; font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center">Von dir reserviert ✓</span><button onClick="{{ w.release }}" style="height: 50px; padding: 0 12px; border: none; background: none; font-weight: 700; font-size: 13px; text-decoration: underline; cursor: pointer">Freigeben</button></div>
+                </sc-if>
+              </div>
+            </sc-for>
+            <div class="card" style="padding: 16px; background: #FFFFFF; display: flex; flex-direction: column; justify-content: center; gap: 10px; border-style: dashed">
+              <div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 20px">Eigene Idee?</div>
+              <div style="font-size: 14px; font-weight: 500">Sag Sandra Bescheid, dass du eine Überraschung mitbringst.</div>
+              <button class="lift" style="height: 50px; border-radius: 25px; border: 2px solid #1A1423; background: #FFD23F; box-shadow: 3px 3px 0 #1A1423; font-weight: 800; font-size: 15px">Überraschung melden</button>
+            </div>
+          </div>
+          <div style="margin-top: 18px; font-weight: 700; font-size: 15px">Schon vergeben</div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px">
+            <sc-for list="{{ takenWishes }}" as="w" hint-placeholder-count="3"><span style="border: 2px solid #1A1423; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 500; background: #FFFFFF; text-decoration: line-through">{{ w.title }}</span></sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ vMusic }}" hint-placeholder-val="{{ false }}">
+        <div class="view cols" style="display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 22px; align-items: start">
+          <div>
+            <h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 44px; letter-spacing: -0.03em; line-height: 1">Wünsch dir ein Lied!</h1>
+            <div style="font-size: 15px; font-weight: 500; margin-top: 8px">Stimm ab – die beliebtesten spielt der DJ zuerst.</div>
+            <div style="display: flex; gap: 10px; margin-top: 16px">
+              <label style="flex: 1; display: flex"><span style="position: absolute; left: -9999px">Lied suchen</span><input placeholder="Lied oder Interpret suchen" style="flex: 1; min-width: 0; height: 52px; border-radius: 26px; border: 2px solid #1A1423; padding: 0 18px; font-size: 15px; background: #FFFFFF; box-shadow: 3px 3px 0 #1A1423"></label>
+              <button class="lift" aria-label="Lied hinzufügen" style="width: 52px; height: 52px; border-radius: 26px; border: 2px solid #1A1423; background: #FFD23F; box-shadow: 3px 3px 0 #1A1423; font-size: 24px; font-weight: 800">+</button>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 18px">
+              <sc-for list="{{ songs }}" as="s" hint-placeholder-count="5">
+                <div class="card" style="padding: 12px 14px; position: relative; overflow: hidden">
+                  <div style="position: absolute; left: 0; top: 0; bottom: 0; width: {{ s.barW }}; background: {{ s.barBg }}; transition: width .5s cubic-bezier(.2,.9,.25,1.2)"></div>
+                  <div style="position: relative; display: flex; align-items: center; gap: 12px">
+                    <div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 22px; width: 28px">{{ s.rank }}</div>
+                    <div style="flex: 1; min-width: 0"><div style="font-weight: 700; font-size: 16px">{{ s.title }}</div><div style="font-size: 13px; font-weight: 500">{{ s.by }}</div></div>
+                    <button onClick="{{ s.vote }}" class="lift" aria-label="Für dieses Lied stimmen" style="{{ s.voteStyle }}">▲ {{ s.votes }}</button>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          <div class="card" style="padding: 20px; background: #7CC6FE">
+            <div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 24px">Nachricht an den DJ</div>
+            <label style="display: block; margin-top: 12px"><span style="position: absolute; left: -9999px">Nachricht an den DJ</span><textarea rows="4" placeholder="z. B. Bitte um 17 Uhr den Geburtstagstanz für Lena" style="width: 100%; box-sizing: border-box; border-radius: 16px; border: 2px solid #1A1423; padding: 12px; font-size: 15px; resize: none; background: #FFFFFF"></textarea></label>
+            <button class="lift" style="margin-top: 10px; width: 100%; height: 50px; border-radius: 25px; border: 2px solid #1A1423; background: #FFFFFF; box-shadow: 3px 3px 0 #1A1423; font-weight: 800; font-size: 15px">Senden</button>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ vInfo }}" hint-placeholder-val="{{ false }}">
+        <div class="view cols" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start">
+          <div class="card" style="padding: 20px; background: #FFD23F">
+            <div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 26px">So läuft der Nachmittag</div>
+            <div style="display: flex; flex-direction: column; margin-top: 14px">
+              <sc-for list="{{ timeline }}" as="t" hint-placeholder-count="5">
+                <div style="display: flex; gap: 14px">
+                  <div style="display: flex; flex-direction: column; align-items: center"><span style="width: 18px; height: 18px; border-radius: 9px; border: 2px solid #1A1423; background: {{ t.dot }}; box-sizing: border-box"></span><span style="flex: 1; width: 2px; background: #1A1423; min-height: 22px"></span></div>
+                  <div style="padding-bottom: 14px"><div style="font-weight: 800; font-size: 15px">{{ t.time }}</div><div style="font-size: 15px; font-weight: 500">{{ t.what }}</div></div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 14px">
+            <div class="card" style="padding: 18px">
+              <div style="font-size: 12px; font-weight: 800; letter-spacing: 0.08em">WO</div>
+              <div style="font-weight: 700; font-size: 17px; margin-top: 4px">Bei Familie Huber, Musterstraße 12, 1130 Wien</div>
+              <div style="font-size: 14px; font-weight: 500; margin-top: 4px">2. Stock, Tür 8 · Parken in der Seitengasse</div>
+              <button class="lift" style="margin-top: 12px; height: 46px; padding: 0 18px; border-radius: 23px; border: 2px solid #1A1423; background: #3DDC97; box-shadow: 3px 3px 0 #1A1423; font-weight: 800; font-size: 14px">Route öffnen</button>
+            </div>
+            <div class="card" style="padding: 18px; background: #FF8FC7">
+              <div style="font-size: 12px; font-weight: 800; letter-spacing: 0.08em">MOTTO</div>
+              <div style="font-size: 15px; font-weight: 500; margin-top: 4px; line-height: 1.5">Einhorn & Regenbogen – wer mag, kommt bunt verkleidet. Bitte Hausschuhe mitnehmen!</div>
+            </div>
+            <div class="card" style="padding: 18px; display: flex; align-items: center; gap: 12px">
+              <div style="flex: 1"><div style="font-size: 12px; font-weight: 800; letter-spacing: 0.08em">FRAGEN?</div><div style="font-size: 15px; font-weight: 500; margin-top: 4px">Sandra, Lenas Mama</div></div>
+              <button class="lift" style="height: 46px; padding: 0 18px; border-radius: 23px; border: 2px solid #1A1423; background: #B79CFF; box-shadow: 3px 3px 0 #1A1423; font-weight: 800; font-size: 14px">Nachricht</button>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ party }}" hint-placeholder-val="{{ false }}">
+    <div aria-hidden="true" style="position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 20">
+      <sc-for list="{{ confetti }}" as="c" hint-placeholder-count="0"><span class="conf" style="{{ c.style }}"></span></sc-for>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":430,"height":932}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { story: 0, tab: 'invite', rsvp: null, mine: {}, voted: {}, burst: 0 };
+  }
+  componentDidMount() {
+    this.t1 = setInterval(() => this.forceUpdate(), 1000);
+    this.t2 = setInterval(() => { if (this.state.story < 3) this.setState({ story: this.state.story + 1 }); }, 3200);
+  }
+  componentWillUnmount() { clearInterval(this.t1); clearInterval(this.t2); clearTimeout(this.t3); }
+  celebrate() { this.setState({ burst: this.state.burst + 1 }); clearTimeout(this.t3); this.t3 = setTimeout(() => this.setState({ burst: 0 }), 2800); }
+  renderVals() {
+    const s = this.state, set = (o) => this.setState(o);
+    const ms = Math.max(0, new Date(2027, 2, 13, 15, 0, 0).getTime() - Date.now());
+    const pad = (n) => (n < 10 ? '0' : '') + n;
+    const sec = Math.floor(ms / 1000) % 60;
+    const storiesBase = [
+      { kicker: 'PSSST … DU BIST EINGELADEN', big: 'Lena wird 7!', small: 'Und das wird gefeiert.', bg: '#B79CFF' },
+      { kicker: 'SAMSTAG, 13. MÄRZ', big: '15 bis 18 Uhr', small: 'Bei uns zu Hause in Wien', bg: '#FF8FC7' },
+      { kicker: 'DAS MOTTO', big: 'Einhorn & Regenbogen', small: 'Komm gern bunt verkleidet!', bg: '#FFD23F' }
+    ];
+    const cur = Math.min(s.story, 2);
+    const wishesBase = [
+      { id: 'w1', title: 'Fahrradhelm, Größe S', price: 'ca. 35 €', bg: '#7CC6FE', rot: '-1.5deg' },
+      { id: 'w2', title: 'Malkasten, 24 Farben', price: 'ca. 18 €', bg: '#FFD23F', rot: '1deg' },
+      { id: 'w3', title: 'Rollschuhe – gemeinsam schenken', price: '35 von 60 € gesammelt', bg: '#FF8FC7', rot: '-1deg', group: true },
+      { id: 'w4', title: 'Hörspiel-Box', price: 'ca. 20 €', bg: '#3DDC97', rot: '1.5deg' },
+      { id: 'w5', title: 'Glitzer-Tattoos Einhorn', price: 'ca. 8 €', bg: '#B79CFF', rot: '-1deg' }
+    ];
+    const taken = ['Einhorn-Bastelset', 'Buch: Das kleine Gespenst', 'Puzzle 200 Teile'];
+    const mineCount = Object.keys(s.mine).length;
+    const takenCount = taken.length + mineCount, total = taken.length + wishesBase.length;
+    const songsBase = [
+      { id: 's1', title: 'Das rote Pferd', by: 'Markus Becker', votes: 6 }, { id: 's2', title: 'Fliegerlied', by: 'Donikkl', votes: 5 },
+      { id: 's3', title: 'Cha Cha Slide', by: 'DJ Casper', votes: 3 }, { id: 's4', title: 'Happy', by: 'Pharrell Williams', votes: 2 }
+    ];
+    const songs = songsBase.map(x => ({ ...x, on: !!s.voted[x.id], votes: x.votes + (s.voted[x.id] ? 1 : 0) })).sort((a, b) => b.votes - a.votes);
+    const maxV = Math.max.apply(null, songs.map(x => x.votes));
+    const barColors = ['#FFD23F', '#FF8FC7', '#7CC6FE', '#3DDC97'];
+    const tabDefs = [['invite', 'Einladung', '#B79CFF'], ['wishes', 'Wünsche', '#FF8FC7'], ['music', 'Musik', '#7CC6FE'], ['info', 'Infos', '#FFD23F']];
+    const confColors = ['#FF5A36', '#FFD23F', '#3DDC97', '#B79CFF', '#7CC6FE', '#FF8FC7'];
+    return {
+      inStory: s.story < 3, inPage: s.story >= 3,
+      storyBg: storiesBase[cur].bg,
+      nextStory: () => set({ story: s.story + 1 }),
+      skipStory: () => set({ story: 3 }),
+      storyBars: storiesBase.map((x, i) => ({ cls: i === cur ? 'bar' : '', style: 'display: block; height: 100%; background: #1A1423; ' + (i < cur ? 'width: 100%;' : i === cur ? 'animation-duration: 3.2s;' : 'width: 0;') })),
+      stories: storiesBase.map((x, i) => ({ ...x, show: i === cur })),
+      cd: [
+        { v: Math.floor(ms / 86400000), l: 'Tage', cls: '' }, { v: pad(Math.floor(ms / 3600000) % 24), l: 'Std.', cls: '' },
+        { v: pad(Math.floor(ms / 60000) % 60), l: 'Min.', cls: sec === 59 ? (Math.floor(ms / 60000) % 2 ? 'tickA' : 'tickB') : '' }, { v: pad(sec), l: 'Sek.', cls: sec % 2 ? 'tickA' : 'tickB' }
+      ],
+      tabs: tabDefs.map(t => {
+        const on = s.tab === t[0];
+        return { label: t[1], go: () => set({ tab: t[0] }), hasBadge: t[0] === 'wishes' && total - takenCount > 0, badge: total - takenCount,
+          style: 'height: 46px; border-radius: 999px; border: 2px solid #1A1423; font-weight: 800; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all .2s; ' + (on ? 'background: ' + t[2] + '; box-shadow: 3px 3px 0 #1A1423; transform: translate(-1px,-1px);' : 'background: #FFFFFF; box-shadow: none;') };
+      }),
+      vInvite: s.tab === 'invite', vWishes: s.tab === 'wishes', vMusic: s.tab === 'music', vInfo: s.tab === 'info',
+      goWishes: () => set({ tab: 'wishes' }), goMusic: () => set({ tab: 'music' }),
+      rsvpOpen: s.rsvp === null, rsvpYes: s.rsvp === 'yes', rsvpNo: s.rsvp === 'no',
+      sayYes: () => { set({ rsvp: 'yes' }); this.celebrate(); }, sayNo: () => set({ rsvp: 'no' }), resetRsvp: () => set({ rsvp: null }),
+      openCount: total - takenCount, takenCount: takenCount, wishTotal: total, progressW: Math.round(takenCount / total * 100) + '%',
+      openWishes: wishesBase.map(w => {
+        const mine = !!s.mine[w.id];
+        return { title: w.title, price: w.price, bg: w.bg, rot: w.rot, canReserve: !mine, isMine: mine, action: w.group ? 'Mitmachen' : 'Ich schenke das!',
+          reserve: () => { const m = Object.assign({}, s.mine); m[w.id] = true; set({ mine: m }); this.celebrate(); },
+          release: () => { const m = Object.assign({}, s.mine); delete m[w.id]; set({ mine: m }); } };
+      }),
+      takenWishes: taken.map(t => ({ title: t })),
+      songs: songs.map((x, i) => ({ title: x.title, by: x.by, votes: x.votes, rank: i + 1, barW: Math.round(x.votes / maxV * 100) + '%', barBg: barColors[i % 4],
+        voteStyle: 'height: 44px; min-width: 64px; padding: 0 12px; border-radius: 22px; border: 2px solid #1A1423; font-weight: 800; font-size: 14px; box-shadow: 2px 2px 0 #1A1423; ' + (x.on ? 'background: #1A1423; color: #FFFFFF;' : 'background: #FFFFFF;'),
+        vote: () => { const v = Object.assign({}, s.voted); v[x.id] = !x.on; set({ voted: v }); } })),
+      timeline: [
+        { time: '15:00', what: 'Ankommen & Einhorn-Basteln', dot: '#B79CFF' }, { time: '15:45', what: 'Schatzsuche im Hof', dot: '#3DDC97' },
+        { time: '16:30', what: 'Torte & Geschenke', dot: '#FF8FC7' }, { time: '17:15', what: 'Kinderdisco', dot: '#7CC6FE' }, { time: '18:00', what: 'Abholung', dot: '#FFFFFF' }
+      ],
+      party: s.burst > 0,
+      confetti: Array.from({ length: 40 }, (_, i) => ({ style: 'left: ' + ((i * 29 + s.burst * 7) % 100) + '%; background: ' + confColors[i % 6] + '; animation-delay: ' + ((i % 10) * 0.08).toFixed(2) + 's; width: ' + (8 + (i % 3) * 4) + 'px;' }))
+    };
+  }
+}
+</script>
+</body>
+</html>

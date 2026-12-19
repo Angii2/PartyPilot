@@ -157,7 +157,7 @@ export function FoodView({
           {shoppingItems.length === 0 && (
             <EmptyState
               title="Noch keine Einkaufsliste"
-              description='Klicke oben auf „Vorschläge aktualisieren“ – Octivo erstellt dir eine erste Liste.'
+              description='Klicke oben auf „Vorschläge aktualisieren“ – Party Pilot erstellt dir eine erste Liste.'
             />
           )}
         </div>
