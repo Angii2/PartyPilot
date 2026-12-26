@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import { Sidebar } from "@/components/dashboard/sidebar";
 import { BottomNav } from "@/components/dashboard/bottom-nav";
 import { PilotChatLauncher } from "@/components/dashboard/pilot-chat-launcher";
@@ -14,7 +15,10 @@ export default async function DashboardLayout({
   const { eventId } = await params;
   const supabase = await createClient();
   const { data: event } = await supabase.from("events").select("event_type").eq("id", eventId).maybeSingle();
-  const eventType = event?.event_type ?? null;
+  // RLS only returns the host's own events: anything else is "not found",
+  // also for the sub-pages (guests, wishlist, ...).
+  if (!event) notFound();
+  const eventType = event.event_type;
   const { data: settings } = await supabase
     .from("event_settings")
     .select("enabled_areas")

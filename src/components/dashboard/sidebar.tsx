@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LogOut, Plus } from "lucide-react";
+import { ChevronLeft, LogOut, Plus } from "lucide-react";
 import { navItemsFor } from "./nav-items";
 import type { EventType } from "@/types/database";
 import { logoutAction } from "@/app/(auth)/actions";
@@ -25,7 +25,13 @@ export function Sidebar({
 
   return (
     <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col overflow-y-auto border-r border-black/5 bg-white px-4 py-6 lg:flex xl:w-64 xl:px-5">
-      <OctivoLogo href="/plan" size="md" className="mb-8 px-2" />
+      <OctivoLogo href="/dashboard" size="md" className="mb-4 px-2" />
+      <Link
+        href="/dashboard"
+        className="mb-6 flex items-center gap-2 rounded-xl2 px-3 py-2 text-xs font-semibold text-ink/45 hover:bg-black/5 hover:text-ink"
+      >
+        <ChevronLeft className="h-3.5 w-3.5" /> Meine Feiern
+      </Link>
       <nav className="flex-1 space-y-1" aria-label="Bereiche der Feier">
         {navItemsFor(eventType, enabledAreas).map((item) => {
           const href = item.href(eventId);

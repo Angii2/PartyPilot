@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, Plus, X } from "lucide-react";
+import { LayoutGrid, Menu, Plus, X } from "lucide-react";
 import { bottomNavFor } from "./nav-items";
 import type { EventType } from "@/types/database";
 import { cn } from "@/lib/utils";
@@ -52,6 +52,14 @@ export function BottomNav({
                   </Link>
                 );
               })}
+              <Link
+                href="/dashboard"
+                onClick={() => setMoreOpen(false)}
+                className="flex flex-col items-center gap-1.5 rounded-2xl bg-cream px-2 py-4 text-center text-xs font-medium text-ink/70"
+              >
+                <LayoutGrid className="h-5 w-5" />
+                Meine Feiern
+              </Link>
               {canAddAreas && (
                 <Link
                   href={`/dashboard/${eventId}/settings#bereiche`}

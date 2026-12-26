@@ -3,6 +3,7 @@ import {
   ListChecks,
   Wallet,
   UtensilsCrossed,
+  AlertTriangle,
   Music2,
   CheckCircle2,
   Circle,
@@ -84,6 +85,16 @@ export default async function DashboardOverviewPage({
   const show = (area: AreaKey) => visible.has(area);
   const addable = hiddenAreas(type, enabledAreas);
 
+  // Allergies matter whatever areas are in the menu (kids' parties start
+  // without "Essen"), so they are flagged right here.
+  const [{ data: allergyRows }, { data: guestNames }] = await Promise.all([
+    supabase.from("rsvp_responses").select("guest_id, allergies, attending").eq("event_id", eventId).not("allergies", "is", null),
+    supabase.from("guests").select("id, name").eq("event_id", eventId),
+  ]);
+  const nameOf = new Map((guestNames ?? []).map((g) => [g.id, g.name]));
+  const allergyList = (allergyRows ?? [])
+    .filter((r) => r.attending !== false && r.allergies)
+    .map((r) => `${nameOf.get(r.guest_id) ?? "Gast"} (${r.allergies})`);
   const tip = computeOctivoTip(overview, recommendationCount ?? 0);
   const tipLink = octivoTipLink(eventId, tip.action);
 
@@ -95,6 +106,17 @@ export default async function DashboardOverviewPage({
         href={tipLink.href}
         linkLabel={tipLink.label}
       />
+      {allergyList.length > 0 && (
+        <Link
+          href={`/dashboard/${eventId}/food`}
+          className="mb-6 flex items-start gap-3 rounded-2xl bg-coral-50 px-4 py-3 text-sm text-ink hover:bg-coral-100"
+        >
+          <AlertTriangle className="mt-0.5 h-4.5 w-4.5 shrink-0 text-coral-600" />
+          <span>
+            <span className="font-semibold">Allergien:</span> {allergyList.join(", ")}
+          </span>
+        </Link>
+      )}
 
       <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <StatCard

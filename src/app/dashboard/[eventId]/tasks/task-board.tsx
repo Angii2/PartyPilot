@@ -1,7 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
-import { Plus, Sparkles, Trash2, Loader2 } from "lucide-react";
+import { Plus, Sparkles, Trash2, Loader2, Check } from "lucide-react";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -61,7 +61,29 @@ export function TaskBoard({ eventId, tasks }: { eventId: string; tasks: TaskRow[
                 .map((task) => (
                   <Card key={task.id} className="p-4">
                     <div className="mb-2 flex items-start justify-between gap-2">
-                      <p className="text-sm font-medium text-ink">{task.title}</p>
+                      <button
+                        type="button"
+                        role="checkbox"
+                        aria-checked={task.status === "erledigt"}
+                        aria-label={task.status === "erledigt" ? `${task.title}: wieder öffnen` : `${task.title}: als erledigt markieren`}
+                        onClick={() =>
+                          startTransition(() =>
+                            updateTaskStatusAction(eventId, task.id, task.status === "erledigt" ? "offen" : "erledigt")
+                          )
+                        }
+                        className="-m-1.5 flex min-w-0 flex-1 items-start gap-2.5 rounded-xl2 p-1.5 text-left hover:bg-black/[0.03]"
+                      >
+                        <span
+                          className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 ${
+                            task.status === "erledigt" ? "border-mint-500 bg-mint-500 text-white" : "border-black/20 bg-white"
+                          }`}
+                        >
+                          {task.status === "erledigt" && <Check className="h-3.5 w-3.5" />}
+                        </span>
+                        <span className={`text-sm font-medium ${task.status === "erledigt" ? "text-ink/45 line-through" : "text-ink"}`}>
+                          {task.title}
+                        </span>
+                      </button>
                       <button
                         onClick={() => startTransition(() => deleteTaskAction(eventId, task.id))}
                         className="text-ink/30 hover:text-red-500"

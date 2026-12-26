@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { createClient } from "@/lib/supabase/server";
 import { Button } from "@/components/ui/button";
 import { ACTIVE_EVENT_TYPES } from "@/lib/events/eventTypes";
 import { OctivoLogo } from "@/components/brand/octivo-logo";
@@ -31,18 +32,38 @@ const FLOW_STEPS = [
   "Gäste einladen & mitmachen lassen",
 ];
 
-export default function LandingPage() {
+async function signedIn(): Promise<boolean> {
+  try {
+    const supabase = await createClient();
+    const { data } = await supabase.auth.getUser();
+    return Boolean(data.user);
+  } catch {
+    // Supabase not configured on this environment: treat as signed out.
+    return false;
+  }
+}
+
+export default async function LandingPage() {
+  const isSignedIn = await signedIn();
   return (
     <div className="min-h-screen bg-cream">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
         <OctivoLogo href="/" size="md" />
         <nav className="flex items-center gap-3">
-          <Link href="/login" className="text-sm font-medium text-ink/70 hover:text-ink">
-            Anmelden
-          </Link>
-          <Link href="/register">
-            <Button size="sm">Feier planen</Button>
-          </Link>
+          {isSignedIn ? (
+            <Link href="/dashboard">
+              <Button size="sm">Meine Feiern</Button>
+            </Link>
+          ) : (
+            <>
+              <Link href="/login" className="text-sm font-medium text-ink/70 hover:text-ink">
+                Anmelden
+              </Link>
+              <Link href="/register">
+                <Button size="sm">Feier planen</Button>
+              </Link>
+            </>
+          )}
         </nav>
       </header>
 

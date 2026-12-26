@@ -41,7 +41,7 @@ function authMessage(error: { code?: string; message: string; status?: number })
 export async function loginAction(_prevState: AuthFormState, formData: FormData): Promise<AuthFormState> {
   const email = String(formData.get("email") ?? "");
   const password = String(formData.get("password") ?? "");
-  const redirectTo = String(formData.get("redirect") ?? "/plan");
+  const redirectTo = String(formData.get("redirect") ?? "/dashboard");
 
   if (!supabaseConfigured()) return { error: NOT_CONFIGURED };
 
@@ -54,7 +54,7 @@ export async function loginAction(_prevState: AuthFormState, formData: FormData)
   }
 
   // Only allow redirects inside the app.
-  redirect(redirectTo.startsWith("/") && !redirectTo.startsWith("//") ? redirectTo : "/plan");
+  redirect(redirectTo.startsWith("/") && !redirectTo.startsWith("//") ? redirectTo : "/dashboard");
 }
 
 export async function registerAction(_prevState: AuthFormState, formData: FormData): Promise<AuthFormState> {

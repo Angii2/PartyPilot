@@ -32,6 +32,11 @@ export function RsvpForm({
     existing?.attending === true ? "yes" : existing?.attending === false ? "no" : null
   );
   const [saved, setSaved] = useState(false);
+  // What the guest last saved - shown as a lasting confirmation, not just a button flash.
+  const [confirmed, setConfirmed] = useState<"yes" | "no" | null>(
+    existing?.attending === true ? "yes" : existing?.attending === false ? "no" : null
+  );
+  const [error, setError] = useState<string | null>(null);
   const [allergies, setAllergies] = useState(existing?.allergies ?? "");
   const [isPending, startTransition] = useTransition();
 
@@ -40,16 +45,43 @@ export function RsvpForm({
       <CardHeader>
         <CardTitle>Deine Rückmeldung</CardTitle>
       </CardHeader>
+      {confirmed && (
+        <div
+          role="status"
+          className={`mb-4 flex items-start gap-2 rounded-xl2 px-3.5 py-3 text-sm ${
+            confirmed === "yes" ? "bg-mint-50 text-mint-600" : "bg-black/5 text-ink/70"
+          }`}
+        >
+          <Check className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>
+            {confirmed === "yes"
+              ? "Danke! Deine Zusage ist gespeichert."
+              : "Deine Absage ist gespeichert – schade, vielleicht beim nächsten Mal."}{" "}
+            Über diesen Link kannst du sie jederzeit ändern.
+          </span>
+        </div>
+      )}
+      {error && (
+        <p role="alert" className="mb-4 rounded-xl2 bg-red-50 px-3.5 py-3 text-sm text-red-600">
+          {error}
+        </p>
+      )}
       <form
         className="space-y-4"
         onSubmit={(e) => {
           e.preventDefault();
           const formData = new FormData(e.currentTarget);
           formData.set("attending", attending ?? "");
+          setError(null);
           startTransition(async () => {
-            await (onSubmit ? onSubmit(formData) : submitRsvpAction(token, formData));
-            setSaved(true);
-            setTimeout(() => setSaved(false), 2500);
+            try {
+              await (onSubmit ? onSubmit(formData) : submitRsvpAction(token, formData));
+              setSaved(true);
+              setConfirmed(attending);
+              setTimeout(() => setSaved(false), 2500);
+            } catch {
+              setError("Das hat nicht geklappt. Bitte versuch es gleich noch einmal.");
+            }
           });
         }}
       >

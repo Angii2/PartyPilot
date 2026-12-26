@@ -15,7 +15,7 @@ export default async function LoginPage({
       <AuthForm
         action={loginAction}
         submitLabel="Anmelden"
-        hidden={{ redirect: params.redirect ?? "/plan" }}
+        hidden={{ redirect: params.redirect ?? "/dashboard" }}
         fields={[
           { name: "email", label: "E-Mail", type: "email", autoComplete: "email" },
           { name: "password", label: "Passwort", type: "password", autoComplete: "current-password" },
